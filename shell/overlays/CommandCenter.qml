@@ -24,6 +24,8 @@ Overlay {
         // "plainIcon" see AppIcon.action.
         component Page: QtObject {
             property string title
+            // Instead of the name of the whole window.
+            property string heading
             // Without a placeholder the page has no search field.
             property string placeholder
             property string empty: "No matching apps or actions"
@@ -56,20 +58,21 @@ Overlay {
             current = 0
         }
 
-        function inTerminal(task: string): void {
+        function inTerminal(task: string, argument: string): void {
             Popups.close()
             Session.run(["foot", "--app-id=vanhyprarch-terminal", "bash",
-                Quickshell.shellPath("scripts/software"), task], "")
+                Quickshell.shellPath("scripts/software"), task, argument], "")
         }
 
-        title: page === confirmation ? "Confirm power action" : "Super + Space"
+        title: page.heading || "Super + Space"
         backLabel: trail.length > 1 ? "Back" : "Close"
         searchable: page.placeholder !== ""
         placeholder: page.placeholder
         empty: page.empty
         footer: entries.length === 1 ? "1 result" : entries.length + " results"
         model: entries
-        onActivated: index => entries[index].run()
+        // An entry that cannot be used at the moment has no run().
+        onActivated: index => entries[index].run?.()
         onBack: {
             if (trail.length === 1) {
                 Popups.close()
@@ -95,6 +98,7 @@ Overlay {
             text: modelData.label
             detail: modelData.detail
             danger: modelData.danger ?? false
+            enabled: modelData.run !== undefined
             selected: modelData.selected ?? false
             // Lighter than the row chosen with the keyboard.
             selectedColor: Theme.hover
@@ -119,11 +123,11 @@ Overlay {
                     icon: "applications-all", run: () => center.open(apps) },
                 { label: "Install", detail: "Find and install packages",
                     icon: "system-software-install", keywords: "packages software pacman add",
-                    run: () => center.inTerminal("install") },
+                    run: () => center.inTerminal("install", "") },
                 { label: "Remove", detail: "Cleanly uninstall installed packages",
                     icon: "edit-delete", plainIcon: true,
                     keywords: "packages software pacman uninstall delete",
-                    run: () => center.inTerminal("remove") },
+                    run: () => center.inTerminal("remove", "") },
                 { label: "Update", detail: "Update the system, Flatpak or Vanilla HyprArch",
                     icon: "system-software-update", keywords: "upgrade system flatpak pacman",
                     run: () => center.open(updates) },
@@ -133,6 +137,9 @@ Overlay {
                 { label: "Default Apps", detail: "Choose browser, terminal, and text editor",
                     icon: "preferences-desktop-default-applications",
                     keywords: "browser terminal text editor", run: () => center.open(defaults) },
+                { label: "Dictation", detail: "Type with your voice by holding F9",
+                    icon: "audio-input-microphone", keywords: "voice speech microphone voxtype f9",
+                    run: () => center.open(dictation) },
                 { label: "Power", detail: "Lock, suspend, or end the session",
                     icon: "system-shutdown", plainIcon: true, run: () => center.open(power) }
             ]
@@ -164,13 +171,13 @@ Overlay {
             entries: [
                 { label: "System", detail: "Update Arch packages with pacman",
                     icon: "system-software-update", keywords: "arch packages pacman",
-                    run: () => center.inTerminal("update-system") },
+                    run: () => center.inTerminal("update-system", "") },
                 { label: "Flatpak", detail: "Update installed Flatpak apps and runtimes",
                     icon: "package-x-generic", keywords: "applications apps runtimes",
-                    run: () => center.inTerminal("update-flatpak") },
+                    run: () => center.inTerminal("update-flatpak", "") },
                 { label: "Vanilla HyprArch", detail: "Update to the latest published release",
                     icon: "system-software-update", keywords: "release",
-                    run: () => center.inTerminal("update-desktop") }
+                    run: () => center.inTerminal("update-desktop", "") }
             ]
         }
 
@@ -234,6 +241,106 @@ Overlay {
         }
 
         Page {
+            id: dictation
+
+            readonly property var options: Settings.dictation
+            readonly property var model: Dictation.models.find(model => model.id === options.model)
+
+            heading: "Dictation"
+            title: Dictation.installed ? "Hold F9 and speak" : "Not installed"
+            entries: [
+                { label: "Model", detail: model?.label ?? options.model,
+                    icon: "audio-input-microphone", run: () => center.open(models) },
+                { label: "Languages", icon: "preferences-desktop-locale",
+                    detail: Dictation.languages.filter(language =>
+                        options.languages.includes(language.id))
+                        .map(language => language.label).join(" + ") || "Automatic detection",
+                    run: () => center.open(languages) },
+                { label: "Maximum recording", icon: "appointment-soon", plainIcon: true,
+                    detail: Dictation.durations.find(duration =>
+                        duration.id === options.longest)?.label ?? options.longest + " seconds",
+                    run: () => center.open(durations) },
+                Dictation.installed
+                    ? { label: "Uninstall", detail: "Remove Voxtype and the downloaded models",
+                        icon: "edit-delete", plainIcon: true, danger: true,
+                        run: () => center.inTerminal("remove-dictation", "") }
+                    : { label: "Install", icon: "system-software-install",
+                        detail: "Voxtype and the model above, " + (model?.size ?? "")
+                            + " to download",
+                        run: () => center.inTerminal("install-dictation", options.model) }
+            ]
+            Component.onCompleted: Dictation.refresh()
+        }
+
+        Page {
+            id: models
+
+            heading: "Dictation"
+            title: "Choose a model"
+            entries: Dictation.models.map(model => {
+                const here = Dictation.downloaded.includes(model.id)
+                const current = Settings.dictation.model === model.id
+                return {
+                    label: model.label,
+                    detail: (current ? "Current model · " : "")
+                        + (here ? "Downloaded" : model.size + " to download"),
+                    icon: "audio-input-microphone",
+                    selected: current,
+                    run: () => {
+                        // Before the installation it is only a choice.
+                        if (here || !Dictation.installed)
+                            Dictation.useModel(model.id)
+                        else
+                            center.inTerminal("download-model", model.id)
+                    }
+                }
+            })
+        }
+
+        Page {
+            id: languages
+
+            readonly property var chosen: Settings.dictation.languages
+
+            heading: "Dictation"
+            title: Dictation.englishOnly ? "The current model only knows English"
+                : "Choose up to 3 languages"
+            entries: [
+                { label: "Automatic detection", detail: "Any language the model knows",
+                    icon: "system-search", plainIcon: true, selected: chosen.length === 0,
+                    run: Dictation.englishOnly ? undefined
+                        : () => Settings.dictation.languages = [] }
+            ].concat(Dictation.languages.map(language => {
+                const selected = chosen.includes(language.id)
+                return {
+                    label: language.label,
+                    detail: selected ? "Selected" : "Not selected",
+                    icon: selected ? "checkmark" : "draw-rectangle",
+                    plainIcon: true,
+                    selected,
+                    run: Dictation.englishOnly || !selected && chosen.length === 3
+                        ? undefined : () => Dictation.toggleLanguage(language.id)
+                }
+            }))
+        }
+
+        Page {
+            id: durations
+
+            heading: "Dictation"
+            title: "Maximum recording"
+            entries: Dictation.durations.map(duration => ({
+                label: duration.label,
+                detail: duration.id === Settings.dictation.longest ? "Current choice"
+                    : "Recording stops by itself after this time",
+                icon: "appointment-soon",
+                plainIcon: true,
+                selected: duration.id === Settings.dictation.longest,
+                run: () => Settings.dictation.longest = duration.id
+            }))
+        }
+
+        Page {
             id: power
 
             title: "Power"
@@ -261,6 +368,7 @@ Overlay {
 
             property var action: Power.actions[0]
 
+            heading: "Confirm power action"
             title: "Choose an action"
             entries: [
                 { label: "Cancel", detail: "Return without " + action.label.toLowerCase(),

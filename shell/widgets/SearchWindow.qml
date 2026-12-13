@@ -149,7 +149,12 @@ FocusScope {
             spacing: Style.rowGap
             boundsBehavior: Flickable.StopAtBounds
             clip: true
+            // It would take the arrow keys for itself.
+            keyNavigationEnabled: false
             onCountChanged: root.current = Math.max(0, Math.min(root.current, count - 1))
+            // New rows start from the top, even if only one of them changed.
+            onModelChanged: Qt.callLater(() =>
+                list.positionViewAtIndex(root.current, ListView.Contain))
 
             ScrollMarker {
                 view: list

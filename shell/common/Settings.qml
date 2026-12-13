@@ -18,6 +18,7 @@ Singleton {
     property alias textSize: values.textSize
     property alias launchers: values.launchers
     property alias idle: values.idle
+    property alias dictation: values.dictation
 
     // Wait for the file now: otherwise the first frame uses the defaults and
     // the dock flashes in the wrong colours.
@@ -73,6 +74,14 @@ Singleton {
                 // "none" or the name of the stage that locks the screen.
                 property string lock: "display"
                 property string effect: "colormix"
+            }
+            // See services/Dictation.qml.
+            property JsonObject dictation: JsonObject {
+                property string model: "small.en"
+                // At most three; none means any.
+                property list<string> languages: ["en"]
+                // Seconds.
+                property int longest: 120
             }
         }
     }

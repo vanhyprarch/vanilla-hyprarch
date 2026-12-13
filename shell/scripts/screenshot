@@ -1,0 +1,20 @@
+#!/bin/bash
+# Usage: screenshot
+# A click takes the window or the screen below the pointer, dragging takes an
+# area. The picture is saved and copied to the clipboard.
+
+# The selection is already on screen.
+pidof -q slurp && exit
+
+# The windows in sight, also those of an open scratchpad, which has a name but
+# no id. slurp adds the screens.
+area=$(jq -nr --argjson screens "$(hyprctl monitors -j)" --argjson windows "$(hyprctl clients -j)" '
+    [$screens[] | .activeWorkspace.name, .specialWorkspace.name] as $visible
+    | $windows[]
+    | select(.mapped and (.hidden | not) and (.workspace.name | IN($visible[])))
+    | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp -o) || exit
+
+directory=$(xdg-user-dir PICTURES)/Screenshots
+file=$directory/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png
+mkdir -p "$directory"
+grim -g "$area" "$file" && wl-copy --type image/png <"$file"

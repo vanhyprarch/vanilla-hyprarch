@@ -68,6 +68,15 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "dictation"
+
+        // Called by scripts/software once the model has been downloaded.
+        function useModel(id: string): void {
+            Dictation.useModel(id)
+        }
+    }
+
+    IpcHandler {
         target: "idle"
 
         function toggleCaffeine(): void {

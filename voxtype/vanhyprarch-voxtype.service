@@ -1,0 +1,11 @@
+[Unit]
+Description=Voice dictation
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service
+
+[Service]
+# Written by the shell, see services/Dictation.qml.
+EnvironmentFile=-%S/vanhyprarch/voxtype.env
+ExecStart=/usr/bin/voxtype --quiet --config /usr/share/vanhyprarch-voxtype/config.toml daemon
+Restart=on-failure
+RestartSec=5

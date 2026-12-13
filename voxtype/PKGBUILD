@@ -1,0 +1,37 @@
+# Maintainer: Vanilla HyprArch <vanhyprarch@proton.me>
+#
+# Voice dictation, an optional part of the desktop. The command center builds
+# this package from /usr/share/vanhyprarch/voxtype. The version is the one that
+# was tried with this release of the desktop.
+
+pkgname=vanhyprarch-voxtype
+pkgver=1.3.2
+pkgrel=1
+pkgdesc='Voxtype, dictation while a key is held, set up for Vanilla HyprArch'
+arch=('x86_64')
+url='https://github.com/peteonrails/voxtype'
+license=('MIT')
+depends=('vanhyprarch' 'alsa-lib' 'curl' 'gcc-libs' 'pipewire-alsa' 'vulkan-icd-loader' 'wtype')
+provides=("voxtype=$pkgver")
+conflicts=('voxtype')
+options=('!strip' '!debug')
+source=("voxtype-$pkgver::$url/releases/download/v$pkgver/voxtype-$pkgver-linux-x86_64-vulkan"
+        "LICENSE-$pkgver::https://raw.githubusercontent.com/peteonrails/voxtype/v$pkgver/LICENSE"
+        'config.toml'
+        'vanhyprarch-voxtype.service')
+sha256sums=('af83626d73f98b3e23933954d0076a27e3949559f3d7e0267300f9bc2b8f883c'
+            '31123c45b4ff9cb5fd9e01083350fea6ccaf14969013fd48e4c95fdf89e6eb4b'
+            'SKIP'
+            'SKIP')
+
+package() {
+    install -Dm755 "voxtype-$pkgver" "$pkgdir/usr/bin/voxtype"
+    install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 -t "$pkgdir/usr/share/$pkgname/" config.toml
+
+    # Start with Hyprland, like the services of the desktop itself.
+    local units="$pkgdir/usr/lib/systemd/user"
+    install -Dm644 -t "$units/" vanhyprarch-voxtype.service
+    install -d "$units/hyprland-session.target.wants"
+    ln -s ../vanhyprarch-voxtype.service "$units/hyprland-session.target.wants/"
+}

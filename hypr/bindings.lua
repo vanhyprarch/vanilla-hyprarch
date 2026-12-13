@@ -76,7 +76,7 @@ bind(mainMod .. " + CTRL + L", "System", "Lock system",
 bind(mainMod .. " + CTRL + I", "System", "Toggle Caffeine", shell("idle toggleCaffeine"))
 
 -- Capture
-bind("PRINT", "Capture", "Screenshot", hl.dsp.exec_cmd("vanhyprarch-screenshot"))
+bind("PRINT", "Capture", "Screenshot", hl.dsp.exec_cmd("bash /usr/share/vanhyprarch/shell/scripts/screenshot"))
 
 -- Dictation
 if installed("voxtype") then

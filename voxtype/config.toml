@@ -1,0 +1,41 @@
+# How dictation works in Vanilla HyprArch. The model, the languages and the
+# longest recording are chosen in the command center and passed as environment
+# variables, see vanhyprarch-voxtype.service: the values here are only the
+# defaults.
+
+[hotkey]
+# Hyprland handles F9, see hypr/bindings.lua.
+enabled = false
+
+[audio]
+max_duration_secs = 120
+pause_media = true
+
+[audio.feedback]
+enabled = true
+
+[whisper]
+model = "small.en"
+language = "en"
+# Load the model while someone is speaking and give the memory back at the end.
+# It costs no time, and the graphics card of a laptop can switch off.
+gpu_isolation = true
+
+[output]
+mode = "type"
+driver_order = ["wtype"]
+fallback_to_clipboard = false
+
+[output.notification]
+on_transcription = false
+
+# The sounds are enough to know what is going on.
+[osd]
+enabled = false
+
+[tray]
+enabled = false
+
+# Do not keep what was said.
+[history]
+enabled = false

@@ -20,7 +20,7 @@ maintains it, so the code must stay small enough to be understood in an afternoo
 | `shell/` | `/usr/share/vanhyprarch/shell`, the Quickshell dock and panels |
 | `systemd/user/` | `/usr/lib/systemd/user` |
 | `systemd/user-tmpfiles.conf` | `/usr/share/user-tmpfiles.d/vanhyprarch.conf`, the few files other programs need in the home |
-| `v1/` | Not installed: v1 sources still to be ported, deleted as they are |
+| `voxtype/` | `/usr/share/vanhyprarch/voxtype`, the optional package for dictation, built by `shell/scripts/software` |
 | `wallpapers/` | `/usr/share/vanhyprarch/wallpapers` |
 | `xdg/` | `/etc/xdg`, the entry points Hyprland's tools read when the home has none |
 
