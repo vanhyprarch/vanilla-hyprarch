@@ -18,7 +18,9 @@ hl.config({
         gaps_out = 10,
         border_size = 2,
         col = {
-            active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
+            -- The colours of the logo, in its direction. The fourth one, brown,
+            -- would disappear on a dark background.
+            active_border = { colors = { "rgb(fcda02)", "rgb(f17902)", "rgb(be5015)" }, angle = 45 },
             inactive_border = "rgba(595959aa)",
         },
         -- The pseudo and split bindings are written for dwindle.
