@@ -58,6 +58,10 @@ hl.config({
         -- Lets vanhyprarch-hyprlock.service come back after a crash.
         allow_session_lock_restore = true,
     },
+    ecosystem = {
+        -- "Hyprland has been updated!" shows up even on a new installation.
+        no_update_news = true,
+    },
 })
 
 -- Fallback for any monitor without its own rule.

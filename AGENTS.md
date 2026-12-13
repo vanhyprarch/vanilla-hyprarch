@@ -48,6 +48,7 @@ they are created once, when missing, and never replaced.
   needs them, in `/etc` or in the user's own configuration: the project runs on standard Arch and stays standard.
 - No personal names and no `/home/USER` paths in tracked files.
 - Push, tag and release only when asked, and rarely.
+- No attribution in commit messages: no co-authors, no links to conversations.
 - Before a commit: `tests/check`. Before a release: everything in [docs/testing.md](docs/testing.md), which also says where
   to look when an update of another program breaks something.
 - A test is for something that went wrong, or that would leave someone with a computer that does not start. No tests that
