@@ -4,7 +4,9 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "dock"
+import "overlays"
 
 ShellRoot {
     // The package restarts the shell once an update is complete.
@@ -13,6 +15,25 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
 
+        Background {}
+    }
+
+    Variants {
+        model: Quickshell.screens
+
         Dock {}
+    }
+
+    BackgroundPicker {
+        id: backgroundPicker
+    }
+
+    // What key bindings can ask for, see hypr/bindings.lua.
+    IpcHandler {
+        target: "backgroundPicker"
+
+        function toggle(): void {
+            backgroundPicker.toggle()
+        }
     }
 }

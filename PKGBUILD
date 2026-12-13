@@ -12,8 +12,8 @@ license=('GPL-2.0-only' 'MIT')
 install=vanhyprarch.install
 depends=(
     # Desktop
-    'hyprland' 'hypridle' 'hyprlock' 'hyprpaper' 'hyprpolkitagent' 'hyprshutdown'
-    'quickshell' 'qt6-svg' 'dunst' 'foot' 'gnome-keyring' 'nwg-displays'
+    'hyprland' 'hypridle' 'hyprlock' 'hyprpolkitagent' 'hyprshutdown'
+    'quickshell' 'qt6-svg' 'qt6-imageformats' 'dunst' 'foot' 'gnome-keyring' 'nwg-displays'
     'xdg-desktop-portal-gtk' 'xdg-desktop-portal-hyprland'
     'xdg-terminal-exec' 'xdg-user-dirs' 'xdg-utils'
     # Hardware
@@ -36,7 +36,7 @@ package() {
     local share="$pkgdir/usr/share/vanhyprarch"
     install -d "$share" "$pkgdir/etc/xdg"
     cp -R --no-preserve=mode hypr shell wallpapers "$share/"
-    cp -R --no-preserve=mode xdg/hypr "$pkgdir/etc/xdg/"
+    cp -R --no-preserve=mode xdg/* "$pkgdir/etc/xdg/"
 
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user/" systemd/user/*
 
@@ -44,8 +44,8 @@ package() {
     # add our services to it, without enabling them under other desktops.
     local wants="$pkgdir/usr/lib/systemd/user/hyprland-session.target.wants" unit
     install -d "$wants"
-    for unit in vanhyprarch-shell.service hypridle.service hyprpaper.service \
-            hyprpolkitagent.service xdg-desktop-autostart.target; do
+    for unit in vanhyprarch-shell.service hypridle.service hyprpolkitagent.service \
+            xdg-desktop-autostart.target; do
         ln -s "../$unit" "$wants/"
     done
 

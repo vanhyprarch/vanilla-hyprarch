@@ -44,8 +44,8 @@ hl.config({
         force_zero_scaling = true,
     },
     misc = {
-        -- Both are needed: either one shows up behind the wallpaper for a
-        -- moment at login and whenever hyprpaper swaps images.
+        -- Both are needed: either one is visible for a moment at login, before
+        -- the shell draws the wallpaper.
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         -- Applications that wait for a password or a file chooser stop

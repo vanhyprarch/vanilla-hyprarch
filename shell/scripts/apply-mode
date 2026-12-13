@@ -1,0 +1,29 @@
+#!/bin/bash
+# Usage: apply-mode light|dark
+# Passes the mode on to everything that is not part of the shell.
+
+mode=$1
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+assets=$(dirname "$(realpath "$0")")/../assets
+
+# GTK 4, Firefox and whoever asks the desktop portal.
+gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode"
+
+# GTK 3 ignores that and reads a file of its own, when a program starts.
+key=gtk-application-prefer-dark-theme
+line="$key=$([[ $mode == dark ]] && echo true || echo false)"
+ini=$config/gtk-3.0/settings.ini
+mkdir -p "${ini%/*}"
+if grep -qs "^$key" "$ini"; then
+    sed -i --follow-symlinks "s/^$key.*/$line/" "$ini"
+elif grep -qsF '[Settings]' "$ini"; then
+    sed -i --follow-symlinks "s/^\[Settings\].*/&\n$line/" "$ini"
+else
+    printf '[Settings]\n%s\n' "$line" >>"$ini"
+fi
+
+# Notifications wear the opposite colours, to stand out from the desktop. Leave
+# them alone if the user has a configuration of their own.
+if [[ ! -e $config/dunst/dunstrc ]]; then
+    dunstctl reload /etc/xdg/dunst/dunstrc "$assets/dunst/on-$mode.conf"
+fi

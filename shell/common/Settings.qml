@@ -13,6 +13,8 @@ Singleton {
         || Quickshell.env("HOME") + "/.config") + "/vanhyprarch"
 
     property alias darkMode: values.darkMode
+    property alias lightWallpaper: values.lightWallpaper
+    property alias darkWallpaper: values.darkWallpaper
     property alias textSize: values.textSize
     property alias launchers: values.launchers
 
@@ -55,6 +57,9 @@ Singleton {
             id: values
 
             property bool darkMode: false
+            // Full paths; empty means the first one of the project.
+            property string lightWallpaper: ""
+            property string darkWallpaper: ""
             property int textSize: 12
             property list<string> launchers: ["firefox", "foot", "thunar",
                 "io.github.kolunmi.Bazaar"]

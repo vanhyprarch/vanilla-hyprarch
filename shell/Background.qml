@@ -1,0 +1,66 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs.common
+import qs.services
+
+// The wallpaper. Drawn here rather than by hyprpaper so that a new one can fade
+// in over the old one: hyprpaper removes the old image before loading the next.
+PanelWindow {
+    id: root
+
+    required property var modelData
+
+    screen: modelData
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
+    anchors.right: true
+    color: Theme.background
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Background
+    WlrLayershell.namespace: "vanhyprarch-background"
+
+    component Wallpaper: Image {
+        anchors.fill: parent
+        sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio),
+            Math.round(height * Screen.devicePixelRatio))
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+    }
+
+    Wallpaper {
+        id: shown
+
+        // The next image has served its purpose once this one shows the same.
+        onStatusChanged: if (status === Image.Ready) next.opacity = 0
+    }
+
+    Wallpaper {
+        id: next
+
+        // A wallpaper that was deleted or cannot be read.
+        property string broken: ""
+
+        source: Appearance.url(Appearance.wallpaper === broken
+            ? Appearance.defaultWallpaper : Appearance.wallpaper)
+        opacity: 0
+        onStatusChanged: {
+            if (status === Image.Ready)
+                fade.restart()
+            else if (status === Image.Error)
+                broken = Appearance.wallpaper
+        }
+
+        NumberAnimation on opacity {
+            id: fade
+
+            running: false
+            from: 0
+            to: 1
+            duration: 400
+            easing.type: Easing.InOutQuad
+            onFinished: shown.source = next.source
+        }
+    }
+}
