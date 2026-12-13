@@ -70,7 +70,8 @@ bind(mainMod .. " + SPACE", "Shell", "Open command center", shell("superSpace to
 bind(mainMod .. " + CTRL + SPACE", "Shell", "Choose background", shell("backgroundPicker toggle"))
 
 -- System
-bind(mainMod .. " + CTRL + L", "System", "Lock system", hl.dsp.exec_cmd("loginctl lock-session"))
+bind(mainMod .. " + CTRL + L", "System", "Lock system",
+    hl.dsp.exec_cmd("systemctl --user start vanhyprarch-hyprlock.service"))
 bind(mainMod .. " + CTRL + I", "System", "Toggle Caffeine", shell("idle toggleCaffeine"))
 
 -- Capture
