@@ -10,7 +10,6 @@ Singleton {
     readonly property color background: dark ? "#1C1714" : "#FFF8F5"
     readonly property color surface: dark ? "#302E2D" : "#ECEAE9"
     readonly property color text: dark ? "#F4F4F3" : "#3A3A3A"
-    readonly property color brand: dark ? "#C07A52" : "#8D4C2B"
     readonly property color danger: dark ? "#E06C5F" : "#A33A32"
 
     readonly property color muted: tint(text, 0.60)

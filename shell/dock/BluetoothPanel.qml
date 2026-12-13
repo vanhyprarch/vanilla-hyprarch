@@ -132,7 +132,7 @@ DockPopup {
             text: "Pair a new device"
             onClicked: {
                 Popups.close()
-                Session.run(["foot", "--app-id=vanhyprarch-terminal", "bluetui"], "")
+                Session.runText(["bluetui"])
             }
         }
     }

@@ -87,7 +87,7 @@ DockPopup {
             text: "Resolution and scale"
             onClicked: {
                 Popups.close()
-                Session.run(["nwg-displays"], "")
+                Session.run(["nwg-displays"])
             }
         }
     }

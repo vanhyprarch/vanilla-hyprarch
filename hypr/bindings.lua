@@ -16,7 +16,7 @@ end
 
 -- Asks the running shell to do something.
 local function shell(call)
-    return hl.dsp.exec_cmd("qs ipc -p /usr/share/vanhyprarch/shell call " .. call)
+    return hl.dsp.exec_cmd("qs ipc -p /usr/share/vanhyprarch/shell call shell " .. call)
 end
 
 local mainMod = "SUPER"
@@ -68,14 +68,14 @@ bind(mainMod .. " + V", "Clipboard", "Paste", clipboardShortcut("V"))
 bind(mainMod .. " + X", "Clipboard", "Cut", clipboardShortcut("X"))
 
 -- Shell
-bind(mainMod .. " + K", "Shell", "Show shortcuts", shell("shortcuts toggle"))
-bind(mainMod .. " + SPACE", "Shell", "Open command center", shell("commandCenter toggle"))
-bind(mainMod .. " + CTRL + SPACE", "Shell", "Choose background", shell("backgroundPicker toggle"))
+bind(mainMod .. " + K", "Shell", "Show shortcuts", shell("toggleShortcuts"))
+bind(mainMod .. " + SPACE", "Shell", "Open command center", shell("toggleCommandCenter"))
+bind(mainMod .. " + CTRL + SPACE", "Shell", "Choose background", shell("toggleBackgroundPicker"))
 
 -- System
 bind(mainMod .. " + CTRL + L", "System", "Lock system",
     hl.dsp.exec_cmd("systemctl --user start vanhyprarch-hyprlock.service"))
-bind(mainMod .. " + CTRL + I", "System", "Toggle Caffeine", shell("idle toggleCaffeine"))
+bind(mainMod .. " + CTRL + I", "System", "Toggle Caffeine", shell("toggleCaffeine"))
 
 -- Capture
 bind("PRINT", "Capture", "Screenshot", hl.dsp.exec_cmd("bash /usr/share/vanhyprarch/shell/scripts/screenshot"))

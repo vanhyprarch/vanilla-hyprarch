@@ -1,0 +1,4 @@
+# The terminal, until the user chooses another one: that goes to
+# ~/.config/xdg-terminals.list, which wins. Without this file it would be whichever
+# comes first on the disk.
+foot.desktop

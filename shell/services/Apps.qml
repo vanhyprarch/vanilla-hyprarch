@@ -44,7 +44,7 @@ Singleton {
 
     function workspacesOf(entry: DesktopEntry): var {
         const numbers = windowsOf(entry).map(window => window.workspace?.id ?? 0)
-        return [...new Set(numbers)].filter(number => number > 0).sort()
+        return [...new Set(numbers)].filter(number => number > 0).sort((a, b) => a - b)
     }
 
     // Goes through the windows of an application one click at a time, or starts

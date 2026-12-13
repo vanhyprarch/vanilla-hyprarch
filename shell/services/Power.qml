@@ -8,7 +8,7 @@ import qs.common
 Singleton {
     readonly property list<var> actions: [
         { label: "Lock", icon: "system-lock-screen", keywords: "screen session",
-            command: ["systemctl", "--user", "start", "vanhyprarch-hyprlock.service"] },
+            command: Idle.lockCommand.split(" ") },
         { label: "Suspend", icon: "system-suspend", keywords: "sleep",
             command: ["systemctl", "suspend"] },
         { label: "Logout", icon: "system-log-out", keywords: "log out sign out session",
@@ -21,6 +21,6 @@ Singleton {
 
     function run(action: var): void {
         Popups.close()
-        Session.run(action.command, "")
+        Session.run(action.command)
     }
 }

@@ -57,8 +57,9 @@ update_desktop() {
     local source=${XDG_CACHE_HOME:-$HOME/.cache}/vanhyprarch
     local installed latest
     installed=$(pacman -Q vanhyprarch | sed 's/.* //; s/-[^-]*$//')
+    # Numbers only: no alpha versions or release candidates.
     latest=$(git ls-remote --tags --refs --sort=-v:refname "$repository" 'v*' \
-        | sed -n '1s|.*/v||p')
+        | sed -nE 's|.*/v([0-9.]+)$|\1|p' | head -n 1)
     if [[ ! $latest ]]; then
         echo "Could not look for a new version."
         return 1
@@ -103,7 +104,7 @@ build_voxtype() {
 download_model() {
     voxtype --config /usr/share/vanhyprarch-voxtype/config.toml \
         setup --download --model "$1" --no-post-install \
-        && qs ipc --path "$shell" call dictation useModel "$1"
+        && qs ipc --path "$shell" call shell useDictationModel "$1"
 }
 
 # F9 is only bound when Voxtype is there, see hypr/bindings.lua.

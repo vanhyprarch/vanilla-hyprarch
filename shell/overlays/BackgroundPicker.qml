@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import Qt.labs.folderlistmodel
 import QtCore
 import QtQuick
-import Quickshell
 import qs.common
 import qs.services
 import qs.widgets

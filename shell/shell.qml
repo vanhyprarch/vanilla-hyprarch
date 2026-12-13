@@ -51,43 +51,27 @@ ShellRoot {
 
     // What key bindings can ask for, see hypr/bindings.lua.
     IpcHandler {
-        target: "commandCenter"
+        target: "shell"
 
-        function toggle(): void {
+        function toggleCommandCenter(): void {
             commandCenter.toggle()
         }
-    }
 
-    IpcHandler {
-        target: "shortcuts"
-
-        function toggle(): void {
+        function toggleShortcuts(): void {
             shortcuts.toggle()
         }
-    }
 
-    IpcHandler {
-        target: "backgroundPicker"
-
-        function toggle(): void {
+        function toggleBackgroundPicker(): void {
             backgroundPicker.toggle()
         }
-    }
-
-    IpcHandler {
-        target: "dictation"
-
-        // Called by scripts/software once the model has been downloaded.
-        function useModel(id: string): void {
-            Dictation.useModel(id)
-        }
-    }
-
-    IpcHandler {
-        target: "idle"
 
         function toggleCaffeine(): void {
             Idle.caffeine = !Idle.caffeine
+        }
+
+        // Called by scripts/software once the model has been downloaded.
+        function useDictationModel(id: string): void {
+            Dictation.useModel(id)
         }
     }
 }

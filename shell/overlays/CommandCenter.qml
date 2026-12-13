@@ -58,10 +58,10 @@ Overlay {
             current = 0
         }
 
-        function inTerminal(task: string, argument: string): void {
+        // See scripts/software.
+        function software(...task): void {
             Popups.close()
-            Session.run(["foot", "--app-id=vanhyprarch-terminal", "bash",
-                Quickshell.shellPath("scripts/software"), task, argument], "")
+            Session.runText(["bash", Quickshell.shellPath("scripts/software"), ...task])
         }
 
         title: page.heading || "Super + Space"
@@ -123,11 +123,11 @@ Overlay {
                     icon: "applications-all", run: () => center.open(apps) },
                 { label: "Install", detail: "Find and install packages",
                     icon: "system-software-install", keywords: "packages software pacman add",
-                    run: () => center.inTerminal("install", "") },
+                    run: () => center.software("install") },
                 { label: "Remove", detail: "Cleanly uninstall installed packages",
                     icon: "edit-delete", plainIcon: true,
                     keywords: "packages software pacman uninstall delete",
-                    run: () => center.inTerminal("remove", "") },
+                    run: () => center.software("remove") },
                 { label: "Update", detail: "Update the system, Flatpak or Vanilla HyprArch",
                     icon: "system-software-update", keywords: "upgrade system flatpak pacman",
                     run: () => center.open(updates) },
@@ -171,13 +171,13 @@ Overlay {
             entries: [
                 { label: "System", detail: "Update Arch packages with pacman",
                     icon: "system-software-update", keywords: "arch packages pacman",
-                    run: () => center.inTerminal("update-system", "") },
+                    run: () => center.software("update-system") },
                 { label: "Flatpak", detail: "Update installed Flatpak apps and runtimes",
                     icon: "package-x-generic", keywords: "applications apps runtimes",
-                    run: () => center.inTerminal("update-flatpak", "") },
+                    run: () => center.software("update-flatpak") },
                 { label: "Vanilla HyprArch", detail: "Update to the latest published release",
                     icon: "system-software-update", keywords: "release",
-                    run: () => center.inTerminal("update-desktop", "") }
+                    run: () => center.software("update-desktop") }
             ]
         }
 
@@ -263,11 +263,11 @@ Overlay {
                 Dictation.installed
                     ? { label: "Uninstall", detail: "Remove Voxtype and the downloaded models",
                         icon: "edit-delete", plainIcon: true, danger: true,
-                        run: () => center.inTerminal("remove-dictation", "") }
+                        run: () => center.software("remove-dictation") }
                     : { label: "Install", icon: "system-software-install",
                         detail: "Voxtype and the model above, " + (model?.size ?? "")
                             + " to download",
-                        run: () => center.inTerminal("install-dictation", options.model) }
+                        run: () => center.software("install-dictation", options.model) }
             ]
             Component.onCompleted: Dictation.refresh()
         }
@@ -291,7 +291,7 @@ Overlay {
                         if (here || !Dictation.installed)
                             Dictation.useModel(model.id)
                         else
-                            center.inTerminal("download-model", model.id)
+                            center.software("download-model", model.id)
                     }
                 }
             })

@@ -31,5 +31,8 @@ sudo pacman -U -- "$(makepkg --packagelist)"
 sudo mkdir -p /var/lib/flatpak/exports/share/applications
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 sudo systemctl enable --now NetworkManager.service bluetooth.service
+# Pictures here show up among the backgrounds.
+xdg-user-dirs-update
+mkdir -p "$(xdg-user-dir PICTURES)"/Wallpapers/{Light,Dark}
 # The login screen, from the next start on.
 sudo systemctl enable greetd.service
