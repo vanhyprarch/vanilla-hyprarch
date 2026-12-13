@@ -69,28 +69,6 @@ DockPopup {
 
         Separator {}
 
-        Item {
-            visible: Battery.present
-            width: parent.width
-            height: Style.px(42)
-
-            Column {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Style.rowGap
-
-                Label { text: "Battery" }
-                Note { text: Battery.description }
-            }
-
-            Text {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                text: Battery.percent + "%"
-                color: Battery.low ? Theme.danger : Theme.text
-                font.pixelSize: Style.headlineSize
-            }
-        }
-
         ToggleRow {
             text: "Caffeine"
             detail: "Keep computer awake"

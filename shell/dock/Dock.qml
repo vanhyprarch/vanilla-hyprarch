@@ -98,7 +98,8 @@ PanelWindow {
             NetworkButton { dock: root }
             AudioButton { dock: root }
             DockButton { dock: root; icon: "monitor-cog" }
-            PowerButtons { dock: root }
+            PowerButton { dock: root }
+            BatteryButton { dock: root }
             DockButton {
                 dock: root
                 icon: Settings.darkMode ? "moon" : "sun"
