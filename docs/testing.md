@@ -37,7 +37,8 @@ What no program can judge. Only the parts that were touched, or all of it before
 - **Login:** a wrong password, the right one, logout, F1 and F2, and Ctrl+Alt+F2 and back: the keyboard must still work.
 - **Lock screen:** Super+Ctrl+L, a wrong password, the right one. It must look like the login screen.
 - **Suspend:** from the menu, by closing the lid, and by waiting with the display already off. On waking up the screen must
-  come back without touching anything, locked if Power & Idle says so.
+  come back without touching anything, locked if Power & Idle says so. Wait once more with an SSH login that was open before
+  the one at the screen: it must not ask for a password, which would turn the display back on and leave it there.
 - **Screensaver:** it starts, hides the pointer and goes away; not during a video in the browser.
 - **Dock:** start, switch, pin, move and remove applications; every panel; dock size and text size at both ends.
 - **Networks:** a known Wi-Fi network, a new one, a wrong password. **Bluetooth:** switch, connect, pair.
