@@ -61,7 +61,11 @@ ShellRoot {
         }
 
         function onReadyToLaunch(): void {
-            Greetd.launch(["systemd-cat", "--identifier=hyprland", "start-hyprland"], [], true)
+            // Hyprland says it too, but too late for logind, which decides at
+            // login which session is the user's main one. An older SSH login would
+            // win, and the desktop would need a password even to suspend.
+            Greetd.launch(["systemd-cat", "--identifier=hyprland", "start-hyprland"],
+                ["XDG_SESSION_TYPE=wayland"], true)
         }
     }
 

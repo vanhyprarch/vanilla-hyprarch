@@ -47,12 +47,8 @@ Singleton {
                 `\nlistener {\n    timeout = ${timeout}\n    on-timeout = ${begin}\n`
                 + (end ? `    on-resume = ${end}\n` : "") + "}\n"
             // The screensaver stays until the lock screen has been unlocked, see
-            // hypridle.conf, so that the desktop never shows through.
-            //
-            // Suspending goes through Hyprland: logind asks for a password if the
-            // request does not come from the session at the screen, and after an
-            // SSH login hypridle may not count as part of it. Locked beforehand,
-            // because the computer stays on if it fails.
+            // hypridle.conf, so that the desktop never shows through. Suspending
+            // locks beforehand, because the computer stays on if it fails.
             return "# Written by the shell.\n"
                 + (idle.lock === "none" ? "\ngeneral {\n    before_sleep_cmd =\n}\n" : "")
                 + listener(idle.screensaver, `systemctl --user start ${saver}`,
@@ -60,7 +56,7 @@ Singleton {
                 + listener(idle.display, (idle.lock === "screensaver" || idle.lock === "display"
                     ? root.lockCommand + " && " : "") + dpms("disable"), dpms("enable"))
                 + listener(idle.suspend, (idle.lock === "none" ? "" : root.lockCommand + " && ")
-                    + `hyprctl dispatch 'hl.dsp.exec_cmd("systemctl suspend")'`, "")
+                    + "systemctl suspend", "")
         }
     }
 }
