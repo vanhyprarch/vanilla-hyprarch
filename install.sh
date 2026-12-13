@@ -21,11 +21,12 @@ applications=(
     ttf-dejavu ttf-liberation qt5-wayland
 )
 
-# The tools for the next step come first. The rest of what the desktop needs is
-# in PKGBUILD.
-sudo pacman -Syu --needed base-devel git "${applications[@]}"
+# The desktop, with what PKGBUILD asks for. Before the applications, which are
+# less particular: they would bring jack2, and that excludes pipewire-jack.
+sudo pacman -Syu --needed base-devel git
 makepkg --nodeps --force --clean
 sudo pacman -U -- "$(makepkg --packagelist)"
+sudo pacman -S --needed "${applications[@]}"
 
 # The dock only notices applications in directories that exist when it starts.
 sudo mkdir -p /var/lib/flatpak/exports/share/applications
