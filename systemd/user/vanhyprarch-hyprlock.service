@@ -1,0 +1,12 @@
+# The lock screen has its own unit so that it outlives whoever asked for it and
+# comes back if it crashes; otherwise the session would stay locked with nothing
+# on screen to unlock it. Needs misc.allow_session_lock_restore in Hyprland.
+
+[Unit]
+Description=Lock screen
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/hyprlock
+Restart=on-failure

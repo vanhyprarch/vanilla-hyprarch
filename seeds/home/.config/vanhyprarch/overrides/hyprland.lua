@@ -1,3 +1,0 @@
--- Vanilla HyprArch user customization override.
--- This file is user-owned; project updates do not overwrite it.
--- Check release notes for breaking changes and available migration guidance.
