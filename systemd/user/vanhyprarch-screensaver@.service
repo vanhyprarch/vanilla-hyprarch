@@ -1,0 +1,13 @@
+# The instance is the effect: colormix, matrix, doom or gameoflife.
+
+[Unit]
+Description=Screensaver (%i)
+# Only hypridle knows when to stop it, so it must not outlive it.
+BindsTo=hypridle.service
+After=hypridle.service
+
+[Service]
+# The player does not handle the pointer. ExecStopPost runs however it ends.
+ExecStartPre=/usr/bin/hyprctl eval "hl.config({ cursor = { invisible = true } })"
+ExecStart=/usr/bin/vanhyprarch-zig-player %i
+ExecStopPost=/usr/bin/hyprctl eval "hl.config({ cursor = { invisible = false } })"

@@ -25,6 +25,13 @@ Singleton {
         return "file://" + encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F")
     }
 
+    // What to show in the picker: the images of the project are large and come
+    // with a small copy.
+    function previewUrl(path: string): string {
+        return url(path.startsWith(bundledFolder)
+            ? path.replace(/([^/]+)\.png$/, "previews/$1.jpg") : path)
+    }
+
     function choose(path: string): void {
         if (Settings.darkMode)
             Settings.darkWallpaper = path

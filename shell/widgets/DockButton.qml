@@ -7,6 +7,7 @@ Item {
 
     required property var dock
     required property string icon
+    property color color: Theme.text
     property bool dimmed: false
 
     signal clicked()
@@ -17,6 +18,7 @@ Item {
     Icon {
         anchors.centerIn: parent
         icon: root.icon
+        color: root.color
         size: root.dock.px(20)
         opacity: root.dimmed ? Theme.disabledOpacity : 1
     }

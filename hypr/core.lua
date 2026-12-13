@@ -52,6 +52,10 @@ hl.config({
         -- answering pings, so the dialog reports healthy programs as hung.
         -- Super+Shift+Q closes the ones that really are.
         enable_anr_dialog = false,
+        -- hypridle turns the display back on, unless it was restarted while the
+        -- display was off: then nobody would.
+        key_press_enables_dpms = true,
+        mouse_move_enables_dpms = true,
         -- Lets vanhyprarch-hyprlock.service come back after a crash.
         allow_session_lock_restore = true,
     },

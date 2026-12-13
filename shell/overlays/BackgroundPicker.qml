@@ -96,6 +96,9 @@ Overlay {
                 readonly property bool applied: modelData === Appearance.wallpaper
 
                 visible: distance <= 2
+                // Appear with the picture, not before it.
+                opacity: preview.status === Image.Ready
+                    || preview.status === Image.Error ? 1 : 0
                 z: -distance
                 width: Math.round(root.cardWidth * (root.scales[distance] ?? 0))
                 height: Math.round(width * 9 / 16)
@@ -107,12 +110,16 @@ Overlay {
                 border.color: isCurrent ? Theme.knob
                     : applied ? Theme.focus : Theme.outline
 
+                Behavior on opacity {
+                    NumberAnimation { duration: 120 }
+                }
+
                 Image {
                     id: preview
 
                     anchors.fill: parent
                     anchors.margins: card.border.width
-                    source: card.visible ? Appearance.url(card.modelData) : ""
+                    source: card.visible ? Appearance.previewUrl(card.modelData) : ""
                     sourceSize: Qt.size(root.cardWidth, root.cardWidth * 9 / 16)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true

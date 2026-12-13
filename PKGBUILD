@@ -6,14 +6,16 @@ pkgname=vanhyprarch
 pkgver=2.0.0alpha1
 pkgrel=1
 pkgdesc='A curated Hyprland desktop on a vanilla Arch Linux'
-arch=('any')
+arch=('x86_64')
 url='https://github.com/vanhyprarch/vanilla-hyprarch'
 license=('GPL-2.0-only' 'MIT')
 install=vanhyprarch.install
+# The only binary is the screensaver, which arrives already stripped.
+options=('!strip' '!debug')
 depends=(
     # Desktop
     'hyprland' 'hypridle' 'hyprlock' 'hyprpolkitagent' 'hyprshutdown'
-    'quickshell' 'qt6-svg' 'qt6-imageformats' 'dunst' 'foot' 'gnome-keyring' 'nwg-displays'
+    'quickshell' 'qt6-svg' 'qt6-imageformats' 'dunst' 'libnotify' 'foot' 'gnome-keyring' 'nwg-displays'
     'xdg-desktop-portal-gtk' 'xdg-desktop-portal-hyprland'
     'xdg-terminal-exec' 'xdg-user-dirs' 'xdg-utils'
     # Hardware
@@ -29,8 +31,16 @@ optdepends=(
     'thunar: default file manager'
     'flatpak: applications from Flathub'
 )
+# The screensaver effects have a repository of their own.
+_player=vanhyprarch-zig-player-v0.1.1-linux-x86_64
+source=("https://github.com/vanhyprarch/vanhyprarch-zig-player/releases/download/v0.1.1/$_player.tar.gz")
+sha256sums=('9bd759283aa823aba124c94d64b9696df670551a1d6418ca1a32194ea0b1a887')
 
 package() {
+    install -Dm755 -t "$pkgdir/usr/bin/" "$srcdir/$_player/vanhyprarch-zig-player"
+    install -Dm644 "$srcdir/$_player/THIRD_PARTY_NOTICES.md" \
+        "$pkgdir/usr/share/licenses/$pkgname/vanhyprarch-zig-player.md"
+
     cd "$startdir" || return
 
     local share="$pkgdir/usr/share/vanhyprarch"

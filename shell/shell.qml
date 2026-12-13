@@ -5,6 +5,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 import "dock"
 import "overlays"
 
@@ -34,6 +35,14 @@ ShellRoot {
 
         function toggle(): void {
             backgroundPicker.toggle()
+        }
+    }
+
+    IpcHandler {
+        target: "idle"
+
+        function toggleCaffeine(): void {
+            Idle.caffeine = !Idle.caffeine
         }
     }
 }

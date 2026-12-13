@@ -17,6 +17,7 @@ Singleton {
     property alias darkWallpaper: values.darkWallpaper
     property alias textSize: values.textSize
     property alias launchers: values.launchers
+    property alias idle: values.idle
 
     // Wait for the file now: otherwise the first frame uses the defaults and
     // the dock flashes in the wrong colours.
@@ -63,6 +64,16 @@ Singleton {
             property int textSize: 12
             property list<string> launchers: ["firefox", "foot", "thunar",
                 "io.github.kolunmi.Bazaar"]
+            // See services/Idle.qml.
+            property JsonObject idle: JsonObject {
+                // Seconds without input; 0 means never.
+                property int screensaver: 300
+                property int display: 600
+                property int suspend: 1200
+                // "none" or the name of the stage that locks the screen.
+                property string lock: "display"
+                property string effect: "colormix"
+            }
         }
     }
 }

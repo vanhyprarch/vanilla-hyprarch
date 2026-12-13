@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.VectorImage
 import Quickshell
+import Quickshell.Wayland
 import qs.common
+import qs.services
 import qs.widgets
 
 PanelWindow {
@@ -33,6 +35,11 @@ PanelWindow {
 
     Component.onCompleted: Popups.docks = [...Popups.docks, root]
     Component.onDestruction: Popups.docks = Popups.docks.filter(dock => dock !== root)
+
+    IdleInhibitor {
+        window: root
+        enabled: Idle.caffeine
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -91,7 +98,7 @@ PanelWindow {
             NetworkButton { dock: root }
             AudioButton { dock: root }
             DockButton { dock: root; icon: "monitor-cog" }
-            DockButton { dock: root; icon: "zap" }
+            PowerButtons { dock: root }
             DockButton {
                 dock: root
                 icon: Settings.darkMode ? "moon" : "sun"
