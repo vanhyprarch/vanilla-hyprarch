@@ -81,7 +81,7 @@ update_desktop() {
 
     # The new release may come with another version of the dictation.
     local wanted
-    # shellcheck disable=SC1091
+    # shellcheck disable=SC1091,SC2154
     wanted=$(. /usr/share/vanhyprarch/voxtype/PKGBUILD && echo "$pkgname $pkgver-$pkgrel")
     installed=$(pacman -Q vanhyprarch-voxtype 2>/dev/null)
     if [[ $installed && $installed != "$wanted" ]]; then
