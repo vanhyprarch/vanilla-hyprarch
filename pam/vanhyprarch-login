@@ -1,0 +1,8 @@
+#%PAM-1.0
+# greetd's own rules, and the keyring opened with the password of the login.
+
+auth      include   greetd
+-auth     optional  pam_gnome_keyring.so
+account   include   greetd
+session   include   greetd
+-session  optional  pam_gnome_keyring.so auto_start

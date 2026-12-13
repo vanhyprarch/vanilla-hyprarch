@@ -17,8 +17,11 @@ maintains it, so the code must stay small enough to be understood in an afternoo
 | Path | Installed as |
 |---|---|
 | `install.sh` | Not installed: run once on a fresh Arch Linux. What the desktop needs to work is in `PKGBUILD`; the applications that come with it are here, so that each can be removed |
+| `greeter/` | `/usr/share/vanhyprarch/greeter`, the login screen that greetd runs |
 | `hypr/` | `/usr/share/vanhyprarch/hypr`, the Hyprland configuration in Lua |
+| `pam/` | `/usr/lib/pam.d` |
 | `shell/` | `/usr/share/vanhyprarch/shell`, the Quickshell dock and panels |
+| `systemd/system/` | `/usr/lib/systemd/system/greetd.service.d`, which points greetd to our configuration |
 | `systemd/user/` | `/usr/lib/systemd/user` |
 | `systemd/user-tmpfiles.conf` | `/usr/share/user-tmpfiles.d/vanhyprarch.conf`, the few files other programs need in the home |
 | `voxtype/` | `/usr/share/vanhyprarch/voxtype`, the optional package for dictation, built by `shell/scripts/software` |

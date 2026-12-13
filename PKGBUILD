@@ -14,7 +14,7 @@ install=vanhyprarch.install
 options=('!strip' '!debug')
 depends=(
     # Desktop
-    'hyprland' 'hypridle' 'hyprlock' 'hyprpolkitagent' 'hyprshutdown'
+    'greetd' 'hyprland' 'hypridle' 'hyprlock' 'hyprpolkitagent' 'hyprshutdown'
     'quickshell' 'qt6-svg' 'qt6-imageformats' 'dunst' 'libnotify' 'foot' 'gnome-keyring' 'nwg-displays'
     'xdg-desktop-portal-gtk' 'xdg-desktop-portal-hyprland'
     'xdg-terminal-exec' 'xdg-user-dirs' 'xdg-utils'
@@ -42,10 +42,13 @@ package() {
 
     local share="$pkgdir/usr/share/vanhyprarch"
     install -d "$share" "$pkgdir/etc/xdg"
-    cp -R --no-preserve=mode hypr shell voxtype wallpapers "$share/"
+    cp -R --no-preserve=mode greeter hypr shell voxtype wallpapers "$share/"
     cp -R --no-preserve=mode xdg/* "$pkgdir/etc/xdg/"
 
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user/" systemd/user/*
+    install -Dm644 systemd/system/greetd-vanhyprarch.conf \
+        "$pkgdir/usr/lib/systemd/system/greetd.service.d/vanhyprarch.conf"
+    install -Dm644 -t "$pkgdir/usr/lib/pam.d/" pam/*
     install -Dm644 systemd/user-tmpfiles.conf "$pkgdir/usr/share/user-tmpfiles.d/vanhyprarch.conf"
 
     # Hyprland starts and stops hyprland-session.target by itself. These links

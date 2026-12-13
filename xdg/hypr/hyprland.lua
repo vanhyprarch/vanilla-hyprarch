@@ -4,6 +4,7 @@
 local system = "/usr/share/vanhyprarch/hypr/"
 local config = os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config"
 
+require(system .. "keyboard.lua")
 require(system .. "core.lua")
 require(system .. "bindings.lua")
 

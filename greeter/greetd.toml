@@ -1,0 +1,18 @@
+# greetd with our login screen, see systemd/system/greetd-vanhyprarch.conf. Its
+# own configuration in /etc/greetd stays untouched.
+
+[terminal]
+vt = 1
+
+[general]
+# Unlocks the keyring too, see pam/vanhyprarch-login.
+service = "vanhyprarch-login"
+
+[default_session]
+# Not start-hyprland: after a crash it would come back in safe mode, without
+# this configuration. If this one ends, greetd starts it again. The variable
+# keeps Hyprland from starting the services of the desktop.
+command = "env HYPRLAND_NO_SD_VARS=1 systemd-cat --identifier=greeter Hyprland --config /usr/share/vanhyprarch/greeter/hyprland.lua"
+user = "greeter"
+# There is no password, so there is no keyring to unlock.
+service = "greetd"

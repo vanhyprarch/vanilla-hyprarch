@@ -1,0 +1,14 @@
+#!/bin/sh
+# Keeps the login screen on its terminal, see hyprland.lua.
+
+# Status 75 means that the user went to another terminal: start again when they
+# are back, see shell.qml.
+while qs --no-color --path /usr/share/vanhyprarch/greeter; [ $? = 75 ]; do
+    until [ "$(cat /sys/class/tty/tty0/active)" = "tty$XDG_VTNR" ]; do
+        sleep 0.2
+    done
+done
+
+# Otherwise the login screen is done, and greetd starts the session, or it has
+# crashed, and greetd starts everything again.
+hyprctl dispatch 'hl.dsp.exit()'

@@ -38,9 +38,6 @@ hl.config({
         -- Activating a window from the dock must not move the pointer.
         no_warps = true,
     },
-    input = {
-        numlock_by_default = true,
-    },
     xwayland = {
         -- Without this, X11 applications are blurry on fractional scales.
         force_zero_scaling = true,
@@ -62,21 +59,6 @@ hl.config({
         allow_session_lock_restore = true,
     },
 })
-
--- Keyboard layout: the one chosen for the whole system, which localed keeps in
--- vconsole.conf as XKBLAYOUT, XKBMODEL, XKBVARIANT and XKBOPTIONS.
-local vconsole = io.open("/etc/vconsole.conf")
-if vconsole then
-    local keyboard = {}
-    for line in vconsole:lines() do
-        local name, value = line:match('^XKB(%u+)="?([^"]*)"?$')
-        if name then
-            keyboard["kb_" .. name:lower()] = value
-        end
-    end
-    vconsole:close()
-    hl.config({ input = keyboard })
-end
 
 -- Fallback for any monitor without its own rule.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
