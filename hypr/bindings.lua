@@ -31,6 +31,8 @@ local terminalClasses = {
     ["org.codeberg.dnkl.foot"] = true,
     wezterm = true,
     ["org.wezfurlong.wezterm"] = true,
+    -- The windows of the command center: there Ctrl+C would stop an update.
+    ["vanhyprarch-terminal"] = true,
 }
 
 local function clipboardShortcut(key)
