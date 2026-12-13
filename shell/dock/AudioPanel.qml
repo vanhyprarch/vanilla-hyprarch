@@ -74,7 +74,7 @@ DockPopup {
 
             ToggleRow {
                 height: Style.compactRowHeight
-                status: checked ? "Muted" : "Enabled"
+                text: "Mute"
                 checked: section.audio?.muted ?? false
                 enabled: section.audio !== null
                 onToggled: section.audio.muted = !checked
