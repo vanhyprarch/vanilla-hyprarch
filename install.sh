@@ -1,0 +1,33 @@
+#!/bin/bash
+# Installs Vanilla HyprArch on a fresh Arch Linux, from a checkout of this
+# repository. Run it as the user who is going to log in. It is needed only once:
+# later versions come from the command center, under Update.
+
+set -e
+cd "$(dirname "$(realpath "$0")")"
+
+# The applications that come with the desktop. Nothing depends on them, so that
+# each one can be removed or replaced later like any other package.
+applications=(
+    # Internet, text, pictures, music and videos, details of the sound
+    firefox gnome-text-editor ristretto mpv pavucontrol
+    # The store for applications from Flathub
+    bazaar flatpak
+    # Files, with trash and drives, phones, network folders and thumbnails
+    thunar gvfs gvfs-mtp gvfs-smb tumbler
+    # Archives, also in the menus of the file manager
+    thunar-archive-plugin xarchiver zip unzip 7zip
+    # Fonts that documents and web pages expect, and support for older programs
+    ttf-dejavu ttf-liberation qt5-wayland
+)
+
+# The tools for the next step come first. The rest of what the desktop needs is
+# in PKGBUILD.
+sudo pacman -Syu --needed base-devel git "${applications[@]}"
+makepkg --nodeps --force --clean
+sudo pacman -U -- "$(makepkg --packagelist)"
+
+# The dock only notices applications in directories that exist when it starts.
+sudo mkdir -p /var/lib/flatpak/exports/share/applications
+sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo systemctl enable --now NetworkManager.service bluetooth.service

@@ -1,6 +1,6 @@
 # Maintainer: Vanilla HyprArch <vanhyprarch@proton.me>
 #
-# Build and install from a checkout of this repository: makepkg -si
+# Installed by install.sh, together with the applications.
 
 pkgname=vanhyprarch
 pkgver=2.0.0alpha1
@@ -27,11 +27,6 @@ depends=(
     'fzf' 'git' 'base-devel'
     # Look
     'noto-fonts' 'noto-fonts-emoji' 'papirus-icon-theme'
-)
-optdepends=(
-    'firefox: default browser'
-    'thunar: default file manager'
-    'flatpak: applications from Flathub'
 )
 # The screensaver effects have a repository of their own.
 _player=vanhyprarch-zig-player-v0.1.1-linux-x86_64

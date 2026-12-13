@@ -16,6 +16,7 @@ maintains it, so the code must stay small enough to be understood in an afternoo
 ## Layout
 | Path | Installed as |
 |---|---|
+| `install.sh` | Not installed: run once on a fresh Arch Linux. What the desktop needs to work is in `PKGBUILD`; the applications that come with it are here, so that each can be removed |
 | `hypr/` | `/usr/share/vanhyprarch/hypr`, the Hyprland configuration in Lua |
 | `shell/` | `/usr/share/vanhyprarch/shell`, the Quickshell dock and panels |
 | `systemd/user/` | `/usr/lib/systemd/user` |
