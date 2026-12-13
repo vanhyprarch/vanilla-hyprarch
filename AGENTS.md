@@ -1,7 +1,7 @@
 # Working on Vanilla HyprArch
 
-A small layer that turns a vanilla Arch Linux into a finished Hyprland desktop. One person uses it and one person
-maintains it, so the code must stay small enough to be understood in an afternoon.
+A small layer that turns a vanilla Arch Linux into a finished Hyprland desktop. One person maintains it, so the code must
+stay small enough to be understood in an afternoon.
 
 ## Principles
 - **Use what is already there.** Before writing code, check what pacman, systemd, Hyprland and Quickshell offer. A new
@@ -17,6 +17,7 @@ maintains it, so the code must stay small enough to be understood in an afternoo
 | Path | Installed as |
 |---|---|
 | `install.sh` | Not installed: run once on a fresh Arch Linux. What the desktop needs to work is in `PKGBUILD`; the applications that come with it are here, so that each can be removed |
+| `docs/` | Not installed. `testing.md` says what to try, when and how |
 | `greeter/` | `/usr/share/vanhyprarch/greeter`, the login screen that greetd runs |
 | `hypr/` | `/usr/share/vanhyprarch/hypr`, the Hyprland configuration in Lua |
 | `pam/` | `/usr/lib/pam.d` |
@@ -24,6 +25,7 @@ maintains it, so the code must stay small enough to be understood in an afternoo
 | `systemd/system/` | `/usr/lib/systemd/system/greetd.service.d`, which points greetd to our configuration |
 | `systemd/user/` | `/usr/lib/systemd/user` |
 | `systemd/user-tmpfiles.conf` | `/usr/share/user-tmpfiles.d/vanhyprarch.conf`, the few files other programs need in the home |
+| `tests/` | Not installed. `tests/check` is the quick check |
 | `voxtype/` | `/usr/share/vanhyprarch/voxtype`, the optional package for dictation, built by `shell/scripts/software` |
 | `wallpapers/` | `/usr/share/vanhyprarch/wallpapers` |
 | `xdg/` | `/etc/xdg`, the entry points Hyprland's tools read when the home has none |
@@ -45,4 +47,8 @@ they are created once, when missing, and never replaced.
   needs them, in `/etc` or in the user's own configuration: the project runs on standard Arch and stays standard.
 - No personal names and no `/home/USER` paths in tracked files.
 - Push, tag and release only when asked, and rarely.
-- Before a commit: `bash -n` and `shellcheck` on scripts, `qmllint` on QML, `Hyprland --verify-config` on Lua.
+- Before a commit: `tests/check`. Before a release: everything in [docs/testing.md](docs/testing.md), which also says where
+  to look when an update of another program breaks something.
+- A test is for something that went wrong, or that would leave someone with a computer that does not start. No tests that
+  replace the other programs with stand-ins: v1 had 44,000 lines of them and they missed what mattered.
+- Releases are tags like `v2.0.1`. The updater ignores names with anything but numbers, so `v2.1.0rc1` reaches nobody.

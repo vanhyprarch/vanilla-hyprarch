@@ -1,0 +1,59 @@
+#!/bin/bash
+# Usage: tests/check
+# Quick checks on this checkout, see docs/testing.md. Needs the desktop to be
+# installed, shellcheck, and nothing else: the shell is tried in a Hyprland
+# without a screen, with a home and a D-Bus of its own.
+
+cd "$(dirname "$(realpath "$0")")/.." || exit
+failed=0
+
+# Prints what went wrong, if anything did.
+check() {
+    local output
+    if output=$("${@:2}" 2>&1); then
+        echo "ok      $1"
+    else
+        echo "FAILED  $1"
+        echo "$output" | sed 's/^/        /'
+        failed=1
+    fi
+}
+
+scripts() {
+    local file
+    for file in $(git ls-files -co --exclude-standard); do
+        case $(head -c 64 "$file" | head -n 1 | tr -d '\0') in
+            '#!/bin/bash' | '#!/bin/sh') shellcheck --severity=warning "$file" || return ;;
+            '#!/usr/bin/python') python -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "$file" || return ;;
+        esac
+    done
+    # makepkg sets the variables, and reads the ones that look unused.
+    shellcheck --severity=warning --shell=bash --exclude=SC2034,SC2154,SC2164 \
+        PKGBUILD voxtype/PKGBUILD vanhyprarch.install
+}
+
+# The files refer to each other by their installed paths, so put the ones of this
+# checkout there, for this process only.
+installed() {
+    bwrap --bind / / --dev-bind /dev /dev --ro-bind hypr /usr/share/vanhyprarch/hypr \
+        --ro-bind greeter /usr/share/vanhyprarch/greeter --ro-bind shell /usr/share/vanhyprarch/shell \
+        --remount-ro / "$@"
+}
+
+hyprland() {
+    local output
+    output=$(installed Hyprland --verify-config --config "$PWD/$1" 2>&1)
+    [[ $output == *"config ok"* ]] || { echo "$output" | tail -n 20; return 1; }
+}
+
+private() {
+    ! git grep -nE '/home/[a-z]' -- ':!tests/check'
+}
+
+check "scripts" scripts
+check "Hyprland, desktop" hyprland xdg/hypr/hyprland.lua
+check "Hyprland, login" hyprland greeter/hyprland.lua
+check "no personal paths" private
+check "shell, every panel" tests/panels
+
+exit $failed

@@ -1,0 +1,43 @@
+#!/bin/bash
+# Usage: tests/panels
+# Starts the shell of this checkout in a Hyprland of its own, which is a window
+# of the running session, and opens every panel and every page once: most mistakes
+# in QML only show up when something is opened. Prints the problems it finds.
+#
+# The home, the D-Bus and the runtime directory are temporary, so that the shell
+# finds its defaults and cannot change the settings or the services of the real
+# session. Sound, networks and Bluetooth are the real ones, only to be read.
+
+shell=$(dirname "$(realpath "$0")")/../shell
+session=${XDG_RUNTIME_DIR:-/run/user/$UID}
+display=${WAYLAND_DISPLAY:-$(basename "$(find "$session" -maxdepth 1 -name 'wayland-?' | head -n 1)")}
+if [[ ! -S $session/$display ]]; then
+    echo "Needs a running desktop."
+    exit 1
+fi
+
+home=$(mktemp -d)
+trap 'rm -rf "$home"' EXIT
+mkdir -m 700 "$home/run"
+ln -s "$session/pipewire-0" "$home/run/"
+
+# The same shell, and at the end of shell.qml the visit.
+cp -R "$shell" "$home/shell"
+ln -s "$shell/../wallpapers" "$home/"
+cp "$(dirname "$0")/Visit.qml" "$home/shell/"
+sed -i '$ s/}$/    Visit { overlays: [commandCenter, shortcuts, backgroundPicker] }\n}/' "$home/shell/shell.qml"
+
+cat >"$home/hyprland.lua" <<LUA
+hl.config({ ecosystem = { no_update_news = true, no_donation_nag = true } })
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs --no-color --path $home/shell >$home/log 2>&1; hyprctl dispatch 'hl.dsp.exit()'")
+end)
+LUA
+env --ignore-environment PATH="$PATH" LANG=C.UTF-8 HOME="$home" XDG_RUNTIME_DIR="$home/run" \
+    WAYLAND_DISPLAY="$session/$display" HYPRLAND_NO_SD_VARS=1 \
+    timeout 60 dbus-run-session Hyprland --config "$home/hyprland.lua" &>/dev/null
+
+visited=$(grep -oP 'visited: \K.*' "$home/log")
+echo "Opened: ${visited:-nothing, or not everything within a minute}"
+# Other warnings are about the environment, for example the missing portal.
+! grep -E '(WARN|ERROR|FATAL).*\.qml' "$home/log" && [[ $visited ]]

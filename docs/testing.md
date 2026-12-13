@@ -1,0 +1,76 @@
+# Testing
+
+There are three levels, from the quickest to the slowest. They exist because of what went wrong while this desktop was
+being written: almost every real problem came from the way it meets other programs, and tests with stand-ins for those
+programs would not have seen any of them.
+
+| Level | When | How long |
+|---|---|---|
+| [Quick check](#quick-check) | Before every commit | 15 seconds |
+| [By hand](#by-hand) | After touching one of those parts, and before a release | Minutes |
+| [Clean installation](#clean-installation) | Before a release, and after touching the installation | About an hour |
+
+## Quick check
+
+    tests/check
+
+Run it inside the desktop, on a computer where the package is installed; it also needs `shellcheck`. It checks the files
+of the checkout, not the installed ones, and changes nothing. It must end with five times `ok`:
+
+- **scripts:** syntax and common mistakes of the Bash and Python scripts and of the packages.
+- **Hyprland, desktop** and **Hyprland, login:** the configuration has no errors.
+- **no personal paths:** nobody's home is mentioned in the repository.
+- **shell, every panel:** `tests/panels` opens a window with a second, isolated desktop and goes through every panel of the
+  dock, every page of the command center and the other overlays. QML reports most mistakes only when something is opened.
+  The output lists what was opened: if a panel is missing there, it could not be opened. A new panel of the dock or page of
+  the command center is found by itself; a new overlay has to be added to the list in `tests/panels`.
+
+Warnings that are not about our own `.qml` files are ignored, like the one about the Qt version, see below.
+
+A check that fails for a good reason is worth nothing if nobody knows that it can fail. After changing one, break
+something on purpose and see whether it notices.
+
+## By hand
+
+What no program can judge. Only the parts that were touched, or all of it before a release.
+
+- **Login:** a wrong password, the right one, logout, F1 and F2, and Ctrl+Alt+F2 and back: the keyboard must still work.
+- **Lock screen:** Super+Ctrl+L, a wrong password, the right one. It must look like the login screen.
+- **Suspend:** from the menu, by closing the lid, and by waiting with the display already off. On waking up the screen must
+  come back without touching anything, locked if Power & Idle says so.
+- **Screensaver:** it starts, hides the pointer and goes away; not during a video in the browser.
+- **Dock:** start, switch, pin, move and remove applications; every panel; dock size and text size at both ends.
+- **Networks:** a known Wi-Fi network, a new one, a wrong password. **Bluetooth:** switch, connect, pair.
+- **Sound:** change output and input, volume keys, a headset plugged in and out.
+- **Command center:** search, install and remove a package, update, Default Apps. **Dictation:** F9, if installed.
+- **Screenshot:** a window, an area, a screen. **Clipboard:** Super+C and Super+V in a terminal and elsewhere.
+- **Light and dark:** shell, GTK applications, notifications.
+- **More than one monitor,** if there is one: a dock on each, the right workspace number, brightness, unplugging.
+
+## Clean installation
+
+In a virtual machine, never on a computer in use. A mistake here can leave someone with a computer that does not start, so
+this is the one not to skip. Until the installer image exists, start from a minimal Arch Linux and run `install.sh`.
+
+1. Install with the choices offered by default, restart, log in.
+2. `systemctl --failed` and `systemctl --user --failed` are empty; `pacman -Qkk vanhyprarch` finds no altered file.
+3. The dock is complete, with its applications, and `tests/check` passes.
+4. Snapshots: installing a package creates one before and one after, both contain `/boot/vmlinuz-linux`, and the boot menu
+   starts one of them.
+5. Updating the `grub` package also updates the boot loader on the disk, and the machine still starts.
+6. Restore a snapshot by following the guide to the letter.
+7. Update from the previous release with the command center: the settings stay, and the session goes on.
+
+## What to look at when something else is updated
+
+Arch Linux moves all the time. These are the places where the desktop leans on details of other programs.
+
+| Program | What it could break | Where |
+|---|---|---|
+| Qt | Quickshell uses internal parts of Qt. Arch rebuilds it for a new series, like 6.11 to 6.12, but not for small updates: then it logs "Quickshell was built against Qt …", which has been harmless so far. If the dock does not start after an update, look here first | All of `shell/` and `greeter/` |
+| Qt | The login screen restarts itself after a visit to another terminal, because Qt 6.12 ignores the keyboard from then on | `greeter/run` |
+| Hyprland | Names of options and dispatchers in Lua, `hyprland-session.target`, `HYPRLAND_NO_SD_VARS` | `hypr/`, `greeter/`, `PKGBUILD` |
+| hypridle | It waits for the lock screen before sleeping only if it reads "hyprlock" in the command | `xdg/hypr/hypridle.conf` |
+| hyprlock | Percentages and the formats of the background | `xdg/hypr/hyprlock.conf` |
+| greetd | The options of its service, which ours replaces in part | `systemd/system/` |
+| Voxtype | Its version is fixed in our package: update it on purpose, and try F9 | `voxtype/PKGBUILD` |
