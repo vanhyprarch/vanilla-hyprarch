@@ -13,6 +13,13 @@ ShellRoot {
     // The package restarts the shell once an update is complete.
     Component.onCompleted: Quickshell.watchFiles = false
 
+    // hypr/keyboard.lua takes the layout of the system from here.
+    FileView {
+        path: "/etc/vconsole.conf"
+        watchChanges: true
+        onFileChanged: Quickshell.execDetached(["hyprctl", "reload"])
+    }
+
     Variants {
         model: Quickshell.screens
 

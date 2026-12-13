@@ -21,10 +21,15 @@ PanelWindow {
 
     readonly property bool open: Popups.current === root
     readonly property int inset: dock.px(12)
-    property real anchorTop: 0
+    // Where it opened. It stays there, even if the dock changes size below it.
+    property int anchorLeft: 0
+    property int anchorTop: 0
+    property int anchorBottom: 0
 
     function toggle(): void {
+        anchorLeft = dock.width + dock.px(9)
         anchorTop = anchorItem.mapToItem(null, 0, 0).y
+        anchorBottom = anchorTop + anchorItem.height + dock.px(2)
         Popups.toggle(root)
     }
 
@@ -32,16 +37,14 @@ PanelWindow {
     visible: open
     color: "transparent"
     focusable: true
-    // Reserve nothing, but start where the dock ends.
-    exclusiveZone: 0
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "vanhyprarch-dock-popup"
 
     anchors.top: true
     anchors.left: true
-    margins.left: dock.px(9)
+    margins.left: anchorLeft
     margins.top: Math.max(inset, Math.min(screen.height - height - inset,
-        hanging ? anchorTop - 4
-            : anchorTop + anchorItem.height + dock.px(2) - height))
+        hanging ? anchorTop - 4 : anchorBottom - height))
     implicitWidth: panelWidth
     implicitHeight: Math.min(screen.height - inset * 2,
         panel.contentHeight + padding * 2)

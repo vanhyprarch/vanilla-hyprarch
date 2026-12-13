@@ -18,12 +18,17 @@ PanelWindow {
     // smaller screen gets a thinner dock, though less than in proportion: equal
     // millimetres looked huge on a laptop, equal proportions were unreadable.
     // Measuring in millimetres makes the result independent of the resolution.
-    readonly property real unit: {
+    readonly property real naturalUnit: {
         const width = screen.width / screen.physicalPixelDensity
         const plausible = width > 100 && width < 3000
         return plausible ? 11 * Math.sqrt(width / 600)
             * screen.physicalPixelDensity / 56 : 1
     }
+    // What the user made of it, within reason if it was written by hand.
+    readonly property real unit: naturalUnit
+        * Math.max(smallest, Math.min(largest, Settings.dockScale))
+    readonly property real smallest: 0.7
+    readonly property real largest: 1.6
 
     function px(size: real): int {
         return Math.max(1, Math.round(size * unit))

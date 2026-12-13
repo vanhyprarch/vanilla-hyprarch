@@ -48,6 +48,22 @@ DockPopup {
             }
         }
 
+        // In pixels of this screen; the others change in proportion.
+        Stepper {
+            function resize(step: int): void {
+                const scale = (root.dock.width + step) / (56 * root.dock.naturalUnit)
+                Settings.dockScale = Math.max(root.dock.smallest,
+                    Math.min(root.dock.largest, scale))
+            }
+
+            text: "Dock size"
+            value: root.dock.width + " px"
+            canDecrease: Settings.dockScale > root.dock.smallest
+            canIncrease: Settings.dockScale < root.dock.largest
+            onDecreased: resize(-2)
+            onIncreased: resize(2)
+        }
+
         Column {
             width: parent.width
             enabled: root.brightness.percent > 0

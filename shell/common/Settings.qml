@@ -16,6 +16,7 @@ Singleton {
     property alias lightWallpaper: values.lightWallpaper
     property alias darkWallpaper: values.darkWallpaper
     property alias textSize: values.textSize
+    property alias dockScale: values.dockScale
     property alias launchers: values.launchers
     property alias idle: values.idle
     property alias dictation: values.dictation
@@ -63,6 +64,8 @@ Singleton {
             property string lightWallpaper: ""
             property string darkWallpaper: ""
             property int textSize: 12
+            // Relative to the size that suits the screen, see dock/Dock.qml.
+            property real dockScale: 1
             property list<string> launchers: ["firefox", "foot", "thunar",
                 "io.github.kolunmi.Bazaar"]
             // See services/Idle.qml.
