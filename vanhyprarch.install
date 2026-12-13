@@ -1,0 +1,13 @@
+post_upgrade() {
+    # Hyprland notices the new files while pacman is still replacing them and
+    # can end up with half a configuration, and the shell keeps running the old
+    # code. Bring every open session up to date now that everything is in place.
+    local socket user
+    for socket in /run/user/*/hypr/*/.socket.sock; do
+        [[ -S $socket ]] || continue
+        user=$(stat -c %U "$socket")
+        runuser -u "$user" -- env "XDG_RUNTIME_DIR=${socket%%/hypr/*}" \
+            hyprctl --instance "$(basename "$(dirname "$socket")")" reload >/dev/null
+        systemctl --user --machine="$user@" try-restart vanhyprarch-shell.service
+    done
+}

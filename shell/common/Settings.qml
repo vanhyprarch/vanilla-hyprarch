@@ -1,0 +1,63 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Everything the user chooses in the panels, kept in one JSON file. The values
+// below are the defaults of a fresh installation.
+Singleton {
+    id: root
+
+    readonly property string directory: (Quickshell.env("XDG_CONFIG_HOME")
+        || Quickshell.env("HOME") + "/.config") + "/vanhyprarch"
+
+    property alias darkMode: values.darkMode
+    property alias textSize: values.textSize
+    property alias launchers: values.launchers
+
+    // Wait for the file now: otherwise the first frame uses the defaults and
+    // the dock flashes in the wrong colours.
+    Component.onCompleted: file.waitForJob()
+
+    FileView {
+        id: file
+
+        // A file broken by hand is left alone: the shell runs on the defaults
+        // and does not write until the file is readable again.
+        property bool readable: true
+
+        path: root.directory + "/settings.json"
+        blockLoading: true
+        // Asynchronous writes lose a change made while the previous one is
+        // still being saved. This file takes about 5 ms.
+        blockWrites: true
+        printErrors: false
+        watchChanges: true
+
+        // Edited by hand. Waiting keeps a click from landing halfway through.
+        onFileChanged: {
+            reload()
+            waitForJob()
+        }
+        onLoaded: {
+            try {
+                JSON.parse(text())
+                readable = true
+            } catch (error) {
+                readable = false
+                console.warn("Ignoring unreadable settings: " + path)
+            }
+        }
+        onAdapterUpdated: if (readable) writeAdapter()
+
+        JsonAdapter {
+            id: values
+
+            property bool darkMode: false
+            property int textSize: 12
+            property list<string> launchers: ["firefox", "foot", "thunar",
+                "io.github.kolunmi.Bazaar"]
+        }
+    }
+}

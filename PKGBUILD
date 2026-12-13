@@ -9,6 +9,7 @@ pkgdesc='A curated Hyprland desktop on a vanilla Arch Linux'
 arch=('any')
 url='https://github.com/vanhyprarch/vanilla-hyprarch'
 license=('GPL-2.0-only' 'MIT')
+install=vanhyprarch.install
 depends=(
     # Desktop
     'hyprland' 'hypridle' 'hyprlock' 'hyprpaper' 'hyprpolkitagent' 'hyprshutdown'
@@ -34,7 +35,7 @@ package() {
 
     local share="$pkgdir/usr/share/vanhyprarch"
     install -d "$share" "$pkgdir/etc/xdg"
-    cp -R --no-preserve=mode hypr wallpapers "$share/"
+    cp -R --no-preserve=mode hypr shell wallpapers "$share/"
     cp -R --no-preserve=mode xdg/hypr "$pkgdir/etc/xdg/"
 
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user/" systemd/user/*
@@ -43,8 +44,8 @@ package() {
     # add our services to it, without enabling them under other desktops.
     local wants="$pkgdir/usr/lib/systemd/user/hyprland-session.target.wants" unit
     install -d "$wants"
-    for unit in hypridle.service hyprpaper.service hyprpolkitagent.service \
-            xdg-desktop-autostart.target; do
+    for unit in vanhyprarch-shell.service hypridle.service hyprpaper.service \
+            hyprpolkitagent.service xdg-desktop-autostart.target; do
         ln -s "../$unit" "$wants/"
     done
 

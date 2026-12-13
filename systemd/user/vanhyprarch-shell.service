@@ -1,0 +1,9 @@
+[Unit]
+Description=Vanilla HyprArch dock and panels
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+ExecStart=/usr/bin/qs --no-duplicate --path /usr/share/vanhyprarch/shell
+Restart=on-failure

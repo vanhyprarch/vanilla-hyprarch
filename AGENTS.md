@@ -19,10 +19,17 @@ maintains it, so the code must stay small enough to be understood in an afternoo
 | `hypr/` | `/usr/share/vanhyprarch/hypr`, the Hyprland configuration in Lua |
 | `shell/` | `/usr/share/vanhyprarch/shell`, the Quickshell dock and panels |
 | `systemd/` | `/usr/lib/systemd` |
+| `v1/` | Not installed: v1 sources still to be ported, deleted as they are |
 | `wallpapers/` | `/usr/share/vanhyprarch/wallpapers` |
 | `xdg/` | `/etc/xdg`, the entry points Hyprland's tools read when the home has none |
 
 Nothing of the project is installed in the home. `~/.config/vanhyprarch` belongs to the user.
+
+## Shell
+- `common/` holds the singletons everything uses: `Settings`, `Theme`, `Style`, `Popups`, `Session`.
+- `services/` holds state and actions without a window, `widgets/` the shared building blocks, `dock/` the dock.
+- A component of the dock takes one property, `dock`, and sizes itself with `dock.px()`. Panels use `Style`.
+- Try changes without installing: `systemctl --user stop vanhyprarch-shell; qs -p shell`.
 
 ## Rules
 - The look and the behaviour are settled. Ask before changing anything visible.
