@@ -33,6 +33,8 @@ Nothing of the project is installed in the home. `~/.config/vanhyprarch` belongs
 
 ## Rules
 - The look and the behaviour are settled. Ask before changing anything visible.
+- Nothing specific to one computer. Workarounds for a model, a graphics card or a firmware belong to the machine that
+  needs them, in `/etc` or in the user's own configuration: the project runs on standard Arch and stays standard.
 - No personal names and no `/home/USER` paths in tracked files.
 - Push, tag and release only when asked, and rarely.
 - Before a commit: `bash -n` and `shellcheck` on scripts, `qmllint` on QML, `Hyprland --verify-config` on Lua.
