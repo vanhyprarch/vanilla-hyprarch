@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: install.sh [OPTIONS FOR PACMAN]
 # Installs Vanilla HyprArch on a fresh Arch Linux, from a checkout of this
 # repository. Run it as the user who is going to log in. It is needed only once:
 # later versions come from the command center, under Update.
@@ -23,10 +24,10 @@ applications=(
 
 # The desktop, with what PKGBUILD asks for. Before the applications, which are
 # less particular: they would bring jack2, and that excludes pipewire-jack.
-sudo pacman -Syu --needed base-devel git
+sudo pacman -Syu --needed "$@" base-devel git
 makepkg --nodeps --force --clean
-sudo pacman -U -- "$(makepkg --packagelist)"
-sudo pacman -S --needed "${applications[@]}"
+sudo pacman -U "$@" -- "$(makepkg --packagelist)"
+sudo pacman -S --needed "$@" "${applications[@]}"
 
 # The dock only notices applications in directories that exist when it starts.
 sudo mkdir -p /var/lib/flatpak/exports/share/applications

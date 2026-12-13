@@ -20,6 +20,7 @@ stay small enough to be understood in an afternoon.
 | `docs/` | Not installed. `testing.md` says what to try, when and how |
 | `greeter/` | `/usr/share/vanhyprarch/greeter`, the login screen that greetd runs |
 | `hypr/` | `/usr/share/vanhyprarch/hypr`, the Hyprland configuration in Lua |
+| `iso/` | Not installed. `iso/build` makes the installer image: the official one of Arch Linux, plus a question about the disk and the last steps. Fixes for the boot loader and the snapshots belong here, the desktop must not touch them |
 | `pam/` | `/usr/lib/pam.d` |
 | `shell/` | `/usr/share/vanhyprarch/shell`, the Quickshell dock and panels |
 | `systemd/system/` | `/usr/lib/systemd/system/greetd.service.d`, which points greetd to our configuration |

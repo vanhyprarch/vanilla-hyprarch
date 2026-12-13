@@ -1,0 +1,39 @@
+#!/bin/bash
+# Usage: finish USER
+# The last part of the installation, inside the new system: see iso/installer.
+
+set -e
+user=$1
+cd /var/tmp/vanhyprarch
+
+# Not if the user has partitioned the disk in another way: then archinstall has
+# already done what is needed.
+if mountpoint --quiet /efi && [[ $(findmnt --noheadings --output FSTYPE /) == btrfs ]]; then
+    # One snapshot before and one after each change of the packages (snap-pac).
+    # They can be started from the menu of GRUB. As they are read-only, changes
+    # go to the memory, thanks to the last hook.
+    snapper --no-dbus --config root create-config /
+    snapper --no-dbus --config root set-config TIMELINE_CREATE=no
+    systemctl enable snapper-cleanup.timer grub-btrfsd.service
+    sed -i '/^HOOKS=/ s/)$/ grub-btrfs-overlayfs)/' /etc/mkinitcpio.conf
+    mkinitcpio --allpresets
+
+    # Systems on other disks are in the menu too, but not their leftovers.
+    echo 'GRUB_BOOTNEXT_OMIT_INACTIVE=true' >>/etc/default/grub
+    # archinstall has put the files of GRUB in /efi. Keep only the first stage
+    # there, and the rest in the snapshots. The hook does the same after every
+    # update of GRUB, because an old first stage may not understand a new menu.
+    install -D --mode=644 grub-install.hook /etc/pacman.d/hooks/grub-install.hook
+    sh -c "$(sed -n 's/^Exec = .* -c "\(.*\)"$/\1/p' grub-install.hook)"
+    rm -r /efi/grub
+fi
+
+# The desktop. pacman asks nothing, and sudo only until this is over.
+echo "$user ALL=(ALL) NOPASSWD: ALL" >/etc/sudoers.d/99-vanhyprarch
+trap 'rm -rf /etc/sudoers.d/99-vanhyprarch /var/tmp/vanhyprarch' EXIT
+chown --recursive "$user": desktop
+runuser --login "$user" --command "$PWD/desktop/install.sh --noconfirm"
+
+if [[ -d /.snapshots ]]; then
+    snapper --no-dbus --config root create --description "Fresh installation"
+fi

@@ -1,0 +1,43 @@
+#!/bin/bash
+# Usage: iso/build [DIRECTORY]
+# Makes the installer image and puts it in DIRECTORY. Run it as root on an Arch
+# Linux with the archiso package; it takes a few minutes and 6 GB in /var/tmp.
+#
+# It is the official image of Arch Linux, plus iso/installer and the desktop as
+# of the last commit.
+
+set -e
+output=$(realpath "${1:-.}")
+cd "$(dirname "$(realpath "$0")")/.."
+repository=(git -c "safe.directory=$PWD" -C "$PWD")
+version=$(sed -n 's/^pkgver=//p' PKGBUILD)
+
+work=$(mktemp --directory /var/tmp/vanhyprarch-iso.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+cp --recursive /usr/share/archiso/configs/releng "$work/profile"
+cd "$work/profile"
+
+install -D "$OLDPWD/iso/installer" airootfs/usr/local/bin/install-vanhyprarch
+share=airootfs/usr/local/share/vanhyprarch
+install -D --target-directory="$share" "$OLDPWD"/iso/{finish,grub-install.hook}
+mkdir "$share/desktop"
+"${repository[@]}" archive HEAD | tar --extract --directory="$share/desktop"
+# On the first terminal only: the others stay free for whoever needs a shell.
+echo '[[ $(tty) == /dev/tty1 ]] && install-vanhyprarch' >>airootfs/root/.zlogin
+
+cat >>profiledef.sh <<PROFILE
+iso_name="vanhyprarch"
+iso_label="VANHYPRARCH"
+iso_publisher="Vanilla HyprArch <https://github.com/vanhyprarch/vanilla-hyprarch>"
+iso_application="Vanilla HyprArch installer"
+iso_version="$version"
+file_permissions+=(
+    ["/usr/local/bin/install-vanhyprarch"]="0:0:755"
+    ["/usr/local/share/vanhyprarch/finish"]="0:0:755"
+    ["/usr/local/share/vanhyprarch/desktop/install.sh"]="0:0:755"
+)
+PROFILE
+grep --recursive --files-with-matches 'Arch Linux install medium' efiboot grub syslinux \
+    | xargs sed -i 's/Arch Linux install medium/Vanilla HyprArch installer/'
+
+mkarchiso -v -w "$work/work" -o "$output" .

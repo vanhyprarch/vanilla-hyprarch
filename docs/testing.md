@@ -51,10 +51,18 @@ What no program can judge. Only the parts that were touched, or all of it before
 
 ## Clean installation
 
-In a virtual machine, never on a computer in use. A mistake here can leave someone with a computer that does not start, so
-this is the one not to skip. Until the installer image exists, start from a minimal Arch Linux and run `install.sh`.
+In a virtual machine, never on a computer in use. A mistake here can leave someone with a computer that does not start, or
+without their data, so this is the one not to skip. Make the image with `iso/build`, which can run in a virtual machine too:
+every build brings the archinstall of that day, and the installer depends on details of it.
 
-1. Install with the choices offered by default, restart, log in.
+Give the machine two disks and UEFI. The first disk is the one that must survive: with the partitions of Windows on it, also
+an entry in the firmware (`efibootmgr`), and its checksum written down.
+
+1. The installer recognizes Windows on the first disk, and does not offer the drive it runs from. Choose the second disk, add
+   a user, restart, log in.
+   - The checksum of the first disk is the same, and Windows starts from the menu of GRUB.
+   - The second disk has an EFI partition of its own, with nothing but `EFI/BOOT/BOOTX64.EFI`.
+   - A keyboard other than the American one, chosen in the menu, is the one at the login and on the desktop.
 2. `systemctl --failed` and `systemctl --user --failed` are empty; `pacman -Qkk vanhyprarch` finds no altered file.
 3. The dock is complete, with its applications, and `tests/check` passes.
 4. Snapshots: installing a package creates one before and one after, both contain `/boot/vmlinuz-linux`, and the boot menu
@@ -74,5 +82,6 @@ Arch Linux moves all the time. These are the places where the desktop leans on d
 | Hyprland | Names of options and dispatchers in Lua, `hyprland-session.target`, `HYPRLAND_NO_SD_VARS` | `hypr/`, `greeter/`, `PKGBUILD` |
 | hypridle | It waits for the lock screen before sleeping only if it reads "hyprlock" in the command | `xdg/hypr/hypridle.conf` |
 | hyprlock | Percentages and the formats of the background | `xdg/hypr/hyprlock.conf` |
+| archinstall | Its file of choices, that it saves the answers without installing, and that it ignores snapshots when the choices come from a file | `iso/installer`, `iso/finish` |
 | greetd | The options of its service, which ours replaces in part | `systemd/system/` |
 | Voxtype | Its version is fixed in our package: update it on purpose, and try F9 | `voxtype/PKGBUILD` |

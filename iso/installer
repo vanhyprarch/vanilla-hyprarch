@@ -1,0 +1,211 @@
+#!/usr/bin/python
+"""Installs Arch Linux with Vanilla HyprArch. The image of iso/build starts it.
+
+archinstall does the work. Its menu opens with our choices in place, and the
+user adds a name, a password and whatever else they want to change. Only the
+disk has to be known before, because the partitions depend on it.
+"""
+
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+HERE = pathlib.Path("/usr/local/share/vanhyprarch")
+LOG = pathlib.Path("/var/log/archinstall")
+CHOICES = LOG / "user_configuration.json"
+CREDENTIALS = LOG / "user_credentials.json"
+TARGET = pathlib.Path("/mnt")
+MIB = 1024 * 1024
+
+# archinstall with one difference: what it saves includes the users, with their
+# passwords encrypted.
+MENU = """
+from archinstall.lib.args import ArchConfig
+from archinstall.main import main
+save = ArchConfig.save
+ArchConfig.save = lambda config: save(config, creds=True)
+main()
+"""
+GUIDE = """
+Next comes the menu of archinstall. Almost everything is filled in, and you can
+change it. These three are up to you, in this order:
+
+  1  Locales         the keyboard, before you type a password
+  2  Authentication  User account: your name and your password
+  3  Timezone
+
+Then choose Install at the bottom. Nothing is erased before one last question.
+"""
+
+
+STOPPED = "Nothing was installed. To start again: install-vanhyprarch"
+
+
+def ask(question):
+    try:
+        return input(question).strip()
+    except (EOFError, KeyboardInterrupt):
+        sys.exit("\n\n" + STOPPED)
+
+
+def tree(device):
+    yield device
+    for child in device.get("children", []):
+        yield from tree(child)
+
+
+def describe(disk):
+    name = f"{disk['model'] or 'Disk'} ({disk['path'].removeprefix('/dev/')})"
+    size = f"{disk['size'] / 1e9:.0f} GB"
+    return f"{name:40} {size:>8}   {contents(disk)}" + (", USB" if disk["tran"] == "usb" else "")
+
+
+def contents(disk):
+    """What someone would recognize a disk by."""
+    kinds = [part["parttypename"] or "" for part in tree(disk)]
+    systems = [name for name, sign in (("Windows", "Microsoft reserved"), ("Linux", "Linux"))
+               if any(sign in kind for kind in kinds)]
+    if systems:
+        return " and ".join(systems)
+    return "Files" if disk["fstype"] or disk.get("children") else "Empty"
+
+
+def choose_disk():
+    columns = "path,type,size,model,tran,ro,uuid,fstype,parttypename,mountpoints,log-sec"
+    # "tree": without it the partitions are not listed below their disk.
+    devices = json.loads(subprocess.check_output(
+        ["lsblk", "--json", "--tree", "--bytes", "--output", columns]))["blockdevices"]
+    # Not the drive the installer comes from. It may not be in use any more: the
+    # image copies itself to the memory when there is enough.
+    image = re.search(r"archisosearchuuid=(\S+)", pathlib.Path("/proc/cmdline").read_text())
+    disks = [disk for disk in devices if disk["type"] == "disk" and not disk["ro"]
+             and disk["size"] >= 20 * 1024 * MIB
+             and not any(any(part["mountpoints"]) or image and part["uuid"] == image[1]
+                         for part in tree(disk))]
+    if not disks:
+        sys.exit("There is no disk of at least 20 GB to install on.")
+    print("On which disk?\n")
+    for number, disk in enumerate(disks, 1):
+        print(f"  {number}  {describe(disk)}")
+    print("\nEverything on that disk will be erased. The other disks are not touched.")
+    while True:
+        answer = ask("Number: ")
+        if answer.isdigit() and 1 <= int(answer) <= len(disks):
+            return disks[int(answer) - 1]
+
+
+def graphics():
+    """The packages for the graphics cards of this computer."""
+    packages = {"mesa"}
+    for card in pathlib.Path("/sys/bus/pci/devices").iterdir():
+        if not (card / "class").read_text().startswith("0x03"):
+            continue
+        vendor = int((card / "vendor").read_text(), 16)
+        model = int((card / "device").read_text(), 16)
+        if vendor == 0x8086:
+            packages |= {"vulkan-intel", "intel-media-driver"}
+        elif vendor == 0x1002:
+            packages |= {"vulkan-radeon"}
+        elif vendor == 0x10de:
+            # The driver of NVIDIA starts with Turing, the GTX 16 and RTX 20.
+            packages |= {"nvidia-open"} if model >= 0x1e00 else {"vulkan-nouveau"}
+    return sorted(packages)
+
+
+def choices(disk):
+    sector = {"value": disk["log-sec"], "unit": "B"}
+
+    def size(mib):
+        return {"value": mib, "unit": "MiB", "sector_size": sector}
+
+    def partition(number, start, length, **rest):
+        return {"obj_id": str(number), "status": "create", "type": "primary",
+                "start": size(start), "size": size(length), "dev_path": None,
+                "mountpoint": None, "mount_options": [], "flags": [], "btrfs": [], **rest}
+
+    return {
+        "hostname": "vanhyprarch",
+        "kernels": ["linux"],
+        "swap": {"enabled": True, "algorithm": "zstd"},
+        "network_config": {"type": "nm"},
+        # "Removable" keeps the boot loader on this disk, even if another one
+        # has an EFI partition too, and leaves the firmware alone.
+        "bootloader_config": {"bootloader": "Grub", "uki": False, "removable": True},
+        "packages": ["snapper", "snap-pac", "grub-btrfs", "inotify-tools", *graphics()],
+        "disk_config": {
+            "config_type": "default_layout",
+            "device_modifications": [{
+                "device": disk["path"],
+                "wipe": True,
+                "partitions": [
+                    # Not in /boot, so that the kernel is part of the snapshots.
+                    partition(1, 1, 1024, fs_type="fat32", mountpoint="/efi",
+                              flags=["boot", "esp"]),
+                    partition(2, 1025, disk["size"] // MIB - 1026, fs_type="btrfs",
+                              mount_options=["compress=zstd"], btrfs=[
+                                  {"name": "@", "mountpoint": "/"},
+                                  {"name": "@home", "mountpoint": "/home"},
+                                  {"name": "@log", "mountpoint": "/var/log"},
+                                  {"name": "@pkg", "mountpoint": "/var/cache/pacman/pkg"},
+                              ]),
+                ],
+            }],
+        },
+    }
+
+
+def fill_in(presets):
+    """Opens the menu until there is someone to install the desktop for."""
+    LOG.mkdir(parents=True, exist_ok=True)
+    CHOICES.write_text(json.dumps(presets))
+    CREDENTIALS.write_text("{}")
+    while True:
+        before = CHOICES.stat().st_mtime_ns
+        subprocess.run([sys.executable, "-c", MENU, "--config", CHOICES, "--creds", CREDENTIALS,
+                        "--dry-run"], check=False)
+        if CHOICES.stat().st_mtime_ns == before:
+            sys.exit("\n" + STOPPED)
+        for user in json.loads(CREDENTIALS.read_text()).get("users", []):
+            if user["sudo"]:
+                return user["username"]
+        ask("\nThe desktop needs a user who can become administrator. Press Enter and add one"
+            "\nunder Authentication, as a superuser.")
+
+
+def main():
+    os.system("clear")
+    print("Vanilla HyprArch\n")
+    if not pathlib.Path("/sys/firmware/efi").exists():
+        sys.exit("This computer was started in legacy mode. Choose UEFI in its settings and try again.")
+
+    disk = choose_disk()
+    os.system("clear")
+    ask(GUIDE + "\nPress Enter to open the menu.")
+    user = fill_in(choices(disk))
+    os.system("clear")
+    chosen = json.loads(CHOICES.read_text())["disk_config"].get("device_modifications", [])
+    erased = [change["device"] for change in chosen if change["wipe"]]
+    print("Ready to install. This takes about ten minutes and needs no more answers.\n")
+    print("To be erased now:  " + (describe(disk) if erased == [disk["path"]]
+                                   else ", ".join(erased) or "no whole disk, only what you chose"))
+    while ask('\nType "yes" to go on, or press Ctrl+C to stop: ').lower() != "yes":
+        pass
+
+    steps = [
+        ["archinstall", "--config", CHOICES, "--creds", CREDENTIALS, "--silent"],
+        ["cp", "--recursive", HERE, TARGET / "var/tmp/"],
+        ["arch-chroot", TARGET, "/var/tmp/vanhyprarch/finish", user],
+    ]
+    for step in steps:
+        if subprocess.run(step, check=False).returncode != 0:
+            sys.exit("\nThe installation stopped. The messages above say why, and the details are in"
+                     f"\n{LOG}/install.log. To start again: install-vanhyprarch")
+    subprocess.run(["umount", "--recursive", TARGET], check=False)
+    ask("\nVanilla HyprArch is installed. Remove the USB drive and press Enter to restart.")
+    os.system("systemctl reboot")
+
+
+main()
