@@ -7,6 +7,8 @@ Item {
 
     property alias text: label.text
     property alias detail: note.text
+    // The current state in words, next to the switch.
+    property alias status: state.text
     property bool checked: false
 
     signal toggled()
@@ -16,7 +18,7 @@ Item {
 
     Column {
         anchors.left: parent.left
-        anchors.right: track.left
+        anchors.right: state.left
         anchors.rightMargin: Style.contentGap
         anchors.verticalCenter: parent.verticalCenter
         spacing: Style.rowGap
@@ -35,6 +37,14 @@ Item {
             visible: text !== ""
             elide: Text.ElideRight
         }
+    }
+
+    Note {
+        id: state
+
+        anchors.right: track.left
+        anchors.rightMargin: text ? Style.contentGap : 0
+        anchors.verticalCenter: parent.verticalCenter
     }
 
     Rectangle {

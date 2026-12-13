@@ -11,6 +11,7 @@ Rectangle {
     property Component leading: null
     property Component trailing: null
     property int textSize: Style.largeSize
+    property int weight: Font.Medium
     // Chosen with the keyboard, currently in use, destructive, only informative.
     property bool current: false
     property bool selected: false
@@ -23,8 +24,19 @@ Rectangle {
     implicitHeight: detail === "" ? Style.rowHeight : Style.detailedRowHeight
     opacity: enabled || informative ? 1 : Theme.disabledOpacity
     color: mouse.pressed ? (danger ? Theme.dangerPressed : Theme.pressed)
-        : interactive && current ? Theme.active
-            : mouse.containsMouse || selected ? Theme.hover : "transparent"
+        : selected || interactive && current ? Theme.active
+            : mouse.containsMouse ? Theme.hover : "transparent"
+
+    // Below the rest, so that a button on the right gets its own clicks.
+    MouseArea {
+        id: mouse
+
+        anchors.fill: parent
+        enabled: root.interactive
+        hoverEnabled: true
+        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: root.activated()
+    }
 
     Loader {
         id: left
@@ -48,7 +60,7 @@ Rectangle {
             textFormat: Text.PlainText
             color: root.danger ? Theme.danger : Theme.text
             font.pixelSize: root.textSize
-            font.weight: Font.Medium
+            font.weight: root.weight
             elide: Text.ElideRight
         }
 
@@ -70,15 +82,5 @@ Rectangle {
         anchors.rightMargin: Style.rowPadding
         anchors.verticalCenter: parent.verticalCenter
         sourceComponent: root.trailing
-    }
-
-    MouseArea {
-        id: mouse
-
-        anchors.fill: parent
-        enabled: root.interactive
-        hoverEnabled: true
-        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: root.activated()
     }
 }

@@ -97,7 +97,7 @@ PanelWindow {
             BluetoothButton { dock: root }
             NetworkButton { dock: root }
             AudioButton { dock: root }
-            DockButton { dock: root; icon: "monitor-cog" }
+            DisplayButton { dock: root }
             PowerButton { dock: root }
             BatteryButton { dock: root }
             DockButton {

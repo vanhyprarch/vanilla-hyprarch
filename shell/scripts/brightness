@@ -1,0 +1,29 @@
+#!/bin/bash
+# Usage: brightness OUTPUT [PERCENT]
+# Prints the brightness of a screen, from 1 to 100, after changing it if asked.
+# Prints nothing if the screen does not let itself be controlled.
+
+output=$1
+percent=$2
+
+if [[ $output =~ ^(eDP|LVDS|DSI)- ]]; then
+    # The panel of a laptop.
+    [[ $percent ]] && brightnessctl -q -c backlight set "$percent%"
+    IFS=, read -r _ _ value _ maximum < <(brightnessctl -m -c backlight)
+else
+    # A monitor, which takes orders through the video cable (DDC/CI).
+    bus=$(ddcutil detect --terse | awk -v output="-$output" '
+        /I2C bus:/ { bus = $NF; sub(/.*-/, "", bus) }
+        /DRM.connector:/ && substr($NF, length($NF) - length(output) + 1) == output { print bus }')
+    [[ $bus ]] || exit
+    # For example "VCP 10 C 75 100".
+    read -r _ _ _ value maximum < <(ddcutil getvcp 10 --terse --bus "$bus")
+    if [[ $percent ]]; then
+        value=$((percent * maximum / 100))
+        ddcutil setvcp 10 "$value" --bus "$bus" || exit
+    fi
+fi
+
+((maximum > 0)) || exit
+value=$(((value * 100 + maximum / 2) / maximum))
+echo $((value > 0 ? value : 1))

@@ -18,12 +18,14 @@ maintains it, so the code must stay small enough to be understood in an afternoo
 |---|---|
 | `hypr/` | `/usr/share/vanhyprarch/hypr`, the Hyprland configuration in Lua |
 | `shell/` | `/usr/share/vanhyprarch/shell`, the Quickshell dock and panels |
-| `systemd/` | `/usr/lib/systemd` |
+| `systemd/user/` | `/usr/lib/systemd/user` |
+| `systemd/user-tmpfiles.conf` | `/usr/share/user-tmpfiles.d/vanhyprarch.conf`, the few files other programs need in the home |
 | `v1/` | Not installed: v1 sources still to be ported, deleted as they are |
 | `wallpapers/` | `/usr/share/vanhyprarch/wallpapers` |
 | `xdg/` | `/etc/xdg`, the entry points Hyprland's tools read when the home has none |
 
-Nothing of the project is installed in the home. `~/.config/vanhyprarch` belongs to the user.
+Nothing of the project is installed in the home. `~/.config/vanhyprarch` belongs to the user, and so do the files above:
+they are created once, when missing, and never replaced.
 
 ## Shell
 - `common/` holds the singletons everything uses: `Settings`, `Theme`, `Style`, `Popups`, `Session`.

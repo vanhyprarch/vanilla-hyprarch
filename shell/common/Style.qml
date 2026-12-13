@@ -34,6 +34,7 @@ Singleton {
     readonly property int rowGap: px(3)
 
     // Controls
+    readonly property int compactRowHeight: px(32)
     readonly property int menuRowHeight: px(40)
     readonly property int rowHeight: px(50)
     readonly property int detailedRowHeight: px(58)

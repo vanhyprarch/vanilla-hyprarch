@@ -2,17 +2,17 @@
 -- update: personal settings go in ~/.config/vanhyprarch/hyprland.lua.
 
 local system = "/usr/share/vanhyprarch/hypr/"
-local personal = (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/vanhyprarch/"
+local config = os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config"
 
 require(system .. "core.lua")
 require(system .. "bindings.lua")
 
--- monitors.lua is written by nwg-displays, hyprland.lua by hand. Both are
--- optional and loaded last, so they win over the defaults.
-for _, name in ipairs({ "monitors.lua", "hyprland.lua" }) do
-    local file = io.open(personal .. name)
+-- The first two are written by nwg-displays, the last one by hand. All are
+-- optional and come after the defaults, so they win.
+for _, name in ipairs({ "/hypr/monitors.lua", "/hypr/workspaces.lua", "/vanhyprarch/hyprland.lua" }) do
+    local file = io.open(config .. name)
     if file then
         file:close()
-        require(personal .. name)
+        require(config .. name)
     end
 end

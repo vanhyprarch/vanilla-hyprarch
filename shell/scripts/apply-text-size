@@ -1,0 +1,15 @@
+#!/bin/bash
+# Usage: apply-text-size PIXELS
+# Passes the text size on to GTK programs and to the terminal.
+
+size=$1
+foot=${XDG_CONFIG_HOME:-$HOME/.config}/foot/foot.ini
+
+# GTK wants a factor for its own font, whose 11 points go with our 12 pixels.
+# It looks best when the result is a whole number of points.
+points=$(((11 * size * 2 + 12) / 24))
+gsettings set org.gnome.desktop.interface text-scaling-factor \
+    "$(awk "BEGIN { print $points / 11 }")"
+
+# New terminals only: foot does not read its configuration again.
+sed -i --follow-symlinks "/^font=/s/:size=[0-9.]*/:size=$size/g" "$foot"

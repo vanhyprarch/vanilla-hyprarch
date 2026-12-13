@@ -49,13 +49,15 @@ package() {
     cp -R --no-preserve=mode xdg/* "$pkgdir/etc/xdg/"
 
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user/" systemd/user/*
+    install -Dm644 systemd/user-tmpfiles.conf "$pkgdir/usr/share/user-tmpfiles.d/vanhyprarch.conf"
 
     # Hyprland starts and stops hyprland-session.target by itself. These links
-    # add our services to it, without enabling them under other desktops.
+    # add our services to it, without enabling them under other desktops. The one
+    # for tmpfiles is part of systemd, which leaves it disabled.
     local wants="$pkgdir/usr/lib/systemd/user/hyprland-session.target.wants" unit
     install -d "$wants"
     for unit in vanhyprarch-shell.service hypridle.service hyprpolkitagent.service \
-            xdg-desktop-autostart.target; do
+            systemd-tmpfiles-setup.service xdg-desktop-autostart.target; do
         ln -s "../$unit" "$wants/"
     done
 

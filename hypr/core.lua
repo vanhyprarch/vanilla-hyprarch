@@ -144,6 +144,24 @@ hl.window_rule({
     no_focus = true,
 })
 
+-- Text programs that belong to the shell, like the one that pairs Bluetooth
+-- devices.
+hl.window_rule({
+    name = "shell-terminal",
+    match = { class = "^vanhyprarch-terminal$" },
+    float = true,
+    center = true,
+    size = "900 600",
+})
+
+-- Tiled, the buttons that apply the changes can end up out of sight.
+hl.window_rule({
+    name = "nwg-displays-floating",
+    match = { class = "^nwg-displays$" },
+    float = true,
+    center = true,
+})
+
 -- Hyprland's own emergency launcher.
 hl.window_rule({
     name = "hyprland-run-position",

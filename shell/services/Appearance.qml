@@ -6,7 +6,8 @@ import Quickshell.Io
 import qs.common
 
 // The wallpaper in use, and the programs outside the shell that follow its
-// light or dark mode. Wallpapers come in two sets, one per mode.
+// light or dark mode and its text size. Wallpapers come in two sets, one per
+// mode.
 Singleton {
     id: root
 
@@ -49,6 +50,17 @@ Singleton {
         // see the new mode.
         script.applied = mode
         script.exec(["bash", Quickshell.shellPath("scripts/apply-mode"), mode])
+    }
+
+    // Only when it changes, unlike the mode: until then, sizes set by hand in
+    // those programs are respected.
+    Connections {
+        target: Settings
+
+        function onTextSizeChanged(): void {
+            Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/apply-text-size"),
+                Settings.textSize])
+        }
     }
 
     Process {

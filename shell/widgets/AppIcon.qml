@@ -1,11 +1,11 @@
 import QtQuick
 import Quickshell
 
-// An icon from the icon theme, with a fallback for programs that have none.
+// An icon from the icon theme, with a fallback for what has none.
 Image {
     required property string icon
     required property int size
-    readonly property string fallback: "application-x-executable"
+    property string fallback: "application-x-executable"
 
     width: size
     height: size

@@ -10,6 +10,7 @@ Rectangle {
     signal clicked()
 
     implicitHeight: Style.px(34)
+    opacity: enabled ? 1 : Theme.disabledOpacity
     color: danger ? Theme.danger : mouse.pressed ? Theme.pressed
         : mouse.containsMouse ? Theme.hover : Theme.normal
 
