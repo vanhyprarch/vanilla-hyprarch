@@ -36,4 +36,7 @@ runuser --login "$user" --command "$PWD/desktop/install.sh --noconfirm"
 
 if [[ -d /.snapshots ]]; then
     snapper --no-dbus --config root create --description "Fresh installation"
+    # From the first start on grub-btrfsd keeps the list in the menu up to date,
+    # but only when there is something new.
+    grub-mkconfig -o /boot/grub/grub.cfg
 fi

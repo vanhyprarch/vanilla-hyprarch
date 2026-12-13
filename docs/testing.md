@@ -65,10 +65,11 @@ an entry in the firmware (`efibootmgr`), and its checksum written down.
    - A keyboard other than the American one, chosen in the menu, is the one at the login and on the desktop.
 2. `systemctl --failed` and `systemctl --user --failed` are empty; `pacman -Qkk vanhyprarch` finds no altered file.
 3. The dock is complete, with its applications, and `tests/check` passes.
-4. Snapshots: installing a package creates one before and one after, both contain `/boot/vmlinuz-linux`, and the boot menu
-   starts one of them.
+4. Snapshots: the boot menu shows *Fresh installation* from the first start. Installing a package creates one before and one
+   after, and both contain `/boot/vmlinuz-linux`.
 5. Updating the `grub` package also updates the boot loader on the disk, and the machine still starts.
-6. Restore a snapshot by following the guide to the letter.
+6. Restore a snapshot with the commands of [Troubleshooting](troubleshooting.md), copied and pasted. Restart properly: after
+   a reset the disk may miss the last half minute.
 7. Update from the previous release with the command center: the settings stay, and the session goes on.
 
 ## What to look at when something else is updated

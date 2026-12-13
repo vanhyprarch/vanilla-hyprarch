@@ -17,7 +17,7 @@ stay small enough to be understood in an afternoon.
 | Path | Installed as |
 |---|---|
 | `install.sh` | Not installed: run once on a fresh Arch Linux. What the desktop needs to work is in `PKGBUILD`; the applications that come with it are here, so that each can be removed |
-| `docs/` | Not installed. `testing.md` says what to try, when and how |
+| `docs/` | Not installed. The guides for users, and `testing.md`: what to try, when and how. Run every command of a guide before publishing it |
 | `greeter/` | `/usr/share/vanhyprarch/greeter`, the login screen that greetd runs |
 | `hypr/` | `/usr/share/vanhyprarch/hypr`, the Hyprland configuration in Lua |
 | `iso/` | Not installed. `iso/build` makes the installer image: the official one of Arch Linux, plus a question about the disk and the last steps. Fixes for the boot loader and the snapshots belong here, the desktop must not touch them |

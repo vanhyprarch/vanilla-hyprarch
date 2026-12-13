@@ -3,142 +3,98 @@
 </h1>
 
 <p align="center">
-  <strong>Stable v1.0.5</strong> · x86_64 · GPL-2.0-only
+  <strong>Version 2, alpha</strong> · x86_64 · GPL-2.0-only
 </p>
 
 <p align="center">
-  <a href="#install-stable">Install</a> ·
-  <a href="https://github.com/vanhyprarch/vanilla-hyprarch/releases/tag/v1.0.5">Release notes</a> ·
-  <a href="#documentation">Documentation</a>
+  <a href="#install">Install</a> ·
+  <a href="#first-steps">First steps</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="https://github.com/vanhyprarch/vanilla-hyprarch/releases">Releases</a>
 </p>
 
-Vanilla HyprArch is a **keyboard-first desktop layer for Arch Linux**.
-Shortcuts offer the fastest, most efficient way to get things done. The desktop
-is just as natural with a mouse: open Firefox from the dock, watch a video, or
-browse your files. **Keyboard first, not keyboard only** — everyday use doesn't
-require a power user's workflow.
+Vanilla HyprArch turns a plain Arch Linux into a finished desktop. Windows arrange themselves, the keyboard is the
+fastest way to do anything, and everything also works with the mouse. **Keyboard first, not keyboard only.**
 
-It brings together upstream **Hyprland**, a **Quickshell** interface, and small
-independent components. Arch and its upstream packages stay vanilla; the project
-provides the configuration and integration that connect them.
+Below it there is nothing but Arch Linux: the official packages, updated whenever you want, straight from Arch. The
+desktop itself is one small package on top of **Hyprland** and **Quickshell**.
+
+> **This is an alpha.** It works every day for its author, but few computers have seen it so far. Keep a backup of
+> what matters, and expect a rough edge here and there.
 
 ## In pictures
 
 <table>
   <tr>
-    <th align="center">Dark appearance</th>
-    <th align="center">Light appearance</th>
+    <th align="center">Dark</th>
+    <th align="center">Light</th>
   </tr>
   <tr>
-    <td width="50%"><a href="docs/assets/screenshots/desktop-dark.png"><img src="docs/assets/screenshots/desktop-dark.png" alt="Vanilla HyprArch dark desktop with the night wallpaper and vertical dock" width="100%"></a></td>
-    <td width="50%"><a href="docs/assets/screenshots/desktop-light.png"><img src="docs/assets/screenshots/desktop-light.png" alt="Vanilla HyprArch light desktop with the daylight wallpaper and vertical dock" width="100%"></a></td>
+    <td width="50%"><a href="docs/assets/desktop-dark.jpg"><img src="docs/assets/desktop-dark.jpg" alt="The dark desktop with the command center open over a mountain at night" width="100%"></a></td>
+    <td width="50%"><a href="docs/assets/desktop-light.jpg"><img src="docs/assets/desktop-light.jpg" alt="The light desktop with the Power and Idle panel open beside the dock" width="100%"></a></td>
   </tr>
 </table>
 
 <p align="center">
-  <a href="docs/assets/screenshots/desktop-tiling.png"><img src="docs/assets/screenshots/desktop-tiling.png" alt="Hyprland tiling with Firefox on the left, an app catalog above a terminal on the right, and the Vanilla HyprArch dock" width="960"></a>
+  <a href="docs/assets/desktop-tiling.jpg"><img src="docs/assets/desktop-tiling.jpg" alt="A text editor, a terminal and Firefox sharing the screen" width="960"></a>
   <br>
-  <sub>Firefox, an app catalog, and a terminal — tiled by Hyprland.</sub>
+  <sub>A text editor, a terminal and Firefox: Hyprland finds the room.</sub>
 </p>
 
-## Your desktop, at a glance
+## At a glance
 
-| Area | What you get |
+| | |
 | :--- | :--- |
-| **Desktop** | A dock on each display, app launchers, workspaces, system tray, and clock. |
-| **Everyday controls** | Audio, Wi-Fi, Bluetooth, monitor brightness, Caffeine, and Power & Idle. |
-| **Appearance** | Coordinated light and dark themes, remembered wallpapers, and eight bundled 4K backgrounds. |
-| **Apps & updates** | A keyboard-and-mouse app menu, package installation and removal, Flatpak with Flathub, and signed Vanilla updates. |
-| **Shortcuts** | **Super+Space** for apps and actions; **Print Screen** for region, window, or monitor capture. |
+| **Desktop** | A dock on every display with your applications, workspaces, tray and clock. Light and dark mode, with eight 4K backgrounds. |
+| **Panels** | Sound, networks, Bluetooth, brightness, battery, screensaver, automatic lock and suspend. |
+| **Command center** | One window to start, install, remove and update everything, and to choose the default applications. |
+| **Dictation** | Optional: hold F9 and speak. The text is recognized on your computer and goes nowhere else. |
+| **A way back** | With the installer, the system takes a snapshot before every update. If something breaks, start the previous one from the boot menu. |
 
-Add optional components from **Additional system components**:
+## Install
 
-- **[Local Dictation](docs/dictation.md)** — hold **F9** to record, then release to
-  transcribe locally. Choose your speech model, languages, and CPU or Vulkan GPU backend.
-- **[Zig Screensaver](https://github.com/vanhyprarch/vanhyprarch-zig-player)** — an
-  independent native player with Color Mix, Matrix, Doom, and Game of Life effects.
+You need a 64-bit computer with UEFI, an Internet connection, a USB drive, and **a disk that can be erased**. Other
+disks, and the systems on them, are not touched.
 
-## Install stable
+1. Download the image from the [releases](https://github.com/vanhyprarch/vanilla-hyprarch/releases) and write it to the
+   USB drive, for example with [Ventoy](https://www.ventoy.net) or [balenaEtcher](https://etcher.balena.io).
+2. Turn off *Secure Boot* in the settings of the computer, and start from the USB drive.
+3. Choose the disk. In the menu that follows almost everything is filled in: add your keyboard, your name and password,
+   and your time zone.
+4. Choose *Install*, confirm, and come back in about ten minutes.
 
-Start with a **fresh, minimal Arch Linux x86_64 installation**, working Internet,
-and a regular user with `sudo` access. Configure the base system and graphics
-drivers for your hardware first. Archinstall integration and a custom USB ISO
-are deferred; use the existing installer after minimal Arch.
+The [installation guide](docs/installation.md) has the details: next to Windows, on an Arch Linux you already have, on a
+larger disk.
 
-**v1.0.5 downloads:**
-[Release archive](https://github.com/vanhyprarch/vanilla-hyprarch/releases/download/v1.0.5/vanhyprarch-v1.0.5.tar.gz) ·
-[Release metadata](https://github.com/vanhyprarch/vanilla-hyprarch/releases/download/v1.0.5/release.json) ·
-[GitHub release](https://github.com/vanhyprarch/vanilla-hyprarch/releases/tag/v1.0.5)
+## First steps
 
-GitHub is the primary download source. The alternative vanhyprarch.it mirror
-provides the same [archive](https://vanhyprarch.it/dist/v1/vanilla-hyprarch/releases/v1.0.5/assets/vanhyprarch-v1.0.5.tar.gz)
-and [metadata](https://vanhyprarch.it/dist/v1/vanilla-hyprarch/releases/v1.0.5/assets/release.json).
+| Keys | |
+| :--- | :--- |
+| **Super + Space** | The command center: type the name of an application, or what you want to do |
+| **Super + K** | Every other shortcut |
+| **Super + Enter** | Terminal |
+| **Super + Shift + Enter** | Browser |
+| **Super + Arrows** | Go to another window; with **Shift**, swap them |
+| **Super + 1 … 5** | Go to another workspace; with **Shift**, take the window along |
+| **Super + W** | Close the window |
+| **Print Screen** | Picture of a window, an area or a screen |
 
-**v1.0.5 Stable** preserves application tray colors and transparency, themes
-explicitly named `-symbolic` icons, and corrects fractional-scale cropping.
-Nextcloud's optional unnamed monochrome pixmaps may lack contrast in Light Mode;
-see [compatibility](docs/compatibility.md#application-tray-icon-color-boundary).
-
-<details>
-<summary><strong>Verified installation commands</strong></summary>
-
-Run as your regular user. Confirm the pinned SHA-256 values below against a
-trusted publisher record before executing downloaded code.
-
-```bash
-(
-  set -e
-  sudo pacman -Syu --needed curl
-  bundle_dir=$(mktemp -d "$HOME/vanhyprarch-v1.0.5.XXXXXXXX")
-  cd "$bundle_dir"
-  download_base='https://github.com/vanhyprarch/vanilla-hyprarch/releases/download/v1.0.5'
-
-  curl -fL --proto '=https' --proto-redir '=https' --tlsv1.2 \
-    -o release.json "$download_base/release.json"
-  curl -fL --proto '=https' --proto-redir '=https' --tlsv1.2 \
-    -o vanhyprarch-v1.0.5.tar.gz "$download_base/vanhyprarch-v1.0.5.tar.gz"
-
-  sha256sum -c <<'SHA256'
-3d2dbb86d9c5d33a0e71f2cbdcbbb3af783de068b9394c5bd1bfcda60cbc22a2  release.json
-62fbfea0d2c95f73aa1b00966cb0024720ab1230fc6d26a8773bc40e803bb16d  vanhyprarch-v1.0.5.tar.gz
-SHA256
-
-  tar -xzf vanhyprarch-v1.0.5.tar.gz
-  "$PWD/vanhyprarch-v1.0.5/install.sh" \
-    --release-metadata "$PWD/release.json" \
-    --release-artifact "$PWD/vanhyprarch-v1.0.5.tar.gz"
-)
-```
-
-The installer verifies the bundle again, validates the installation, and records
-its stable release identity. Reboot afterward to enter the SDDM login.
-See the [installation strategy](docs/installation-strategy.md) for the full workflow.
-
-</details>
-
-## Already using Vanilla HyprArch?
-
-Open **Update** from the dock or **Super+Space**. The updater authenticates signed
-release metadata and checks the selected release before applying it.
-
-> **Original v1.0.0 installations:** follow the
-> [one-time updater preparation and upgrade guide](docs/upgrade-v1.0.0-to-v1.0.1.md)
-> before your first update. Already prepared systems must not repeat the bridge.
+*Super* is the key with the Windows logo. With the mouse: the logo at the top of the dock opens the command center, a
+right click on an application shows what can be done with it.
 
 ## Documentation
 
-| Topic | Read more |
+| | |
 | :--- | :--- |
-| **Installation & customization** | [Installation strategy](docs/installation-strategy.md) · [File ownership](docs/deployment-ownership.md) |
-| **Design & hardware coverage** | [Architecture decisions](docs/decisions.md) · [Compatibility](docs/compatibility.md) |
-| **Optional components** | [Local Dictation](docs/dictation.md) · [Screensaver lifecycle](docs/screensaver-lifecycle.md) |
-| **Development & releases** | [Contributor instructions](AGENTS.md) · [Release workflow](docs/release-workflow.md) · [Release contracts](docs/release-engineering.md) |
+| [Installation](docs/installation.md) | The image, other systems on the same computer, an existing Arch Linux, updating, removing |
+| [Customization](docs/customization.md) | Backgrounds, keyboard, monitors, your own shortcuts and rules |
+| [Troubleshooting](docs/troubleshooting.md) | Going back to a snapshot, and answers to what may go wrong |
+| [Testing](docs/testing.md) · [Working on the code](AGENTS.md) | For who wants to change the desktop itself |
 
-Development installs from `main` follow a separate
-[source-install workflow](docs/installation-strategy.md#public-development-bootstrap)
-and do not carry an installed stable release identity.
+Version 1 is still there, under the tag [v1.0.5](https://github.com/vanhyprarch/vanilla-hyprarch/tree/v1.0.5). There is
+no update from version 1 to version 2: the second one is installed from scratch.
 
 ## License
 
-Project-authored material is licensed under **[GPL-2.0-only](LICENSE)**.
-Third-party material retains its own license and attribution notices.
+[GPL-2.0-only](LICENSE). Parts by others keep their own licenses: the clipboard shortcuts come from Omarchy
+([MIT](licenses/omarchy.txt)) and the icons of the dock from Lucide ([ISC](shell/assets/icons/LICENSE)).
