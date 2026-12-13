@@ -11,6 +11,9 @@ PanelWindow {
 
     required property var modelData
 
+    signal logoClicked()
+    signal infoClicked()
+
     // The dock is drawn 56 units wide, which are 11 mm on a 27" monitor. A
     // smaller screen gets a thinner dock, though less than in proportion: equal
     // millimetres looked huge on a laptop, equal proportions were unreadable.
@@ -57,6 +60,12 @@ PanelWindow {
         source: Qt.resolvedUrl("../assets/logo.svg")
         fillMode: VectorImage.PreserveAspectFit
         preferredRendererType: VectorImage.CurveRenderer
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.logoClicked()
+        }
     }
 
     Workspaces {
@@ -105,7 +114,11 @@ PanelWindow {
                 icon: Settings.darkMode ? "moon" : "sun"
                 onClicked: Settings.darkMode = !Settings.darkMode
             }
-            DockButton { dock: root; icon: "info" }
+            DockButton {
+                dock: root
+                icon: "info"
+                onClicked: root.infoClicked()
+            }
         }
 
         Clock {

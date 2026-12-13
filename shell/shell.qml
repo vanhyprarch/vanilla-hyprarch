@@ -22,14 +22,43 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
 
-        Dock {}
+        Dock {
+            onLogoClicked: commandCenter.toggle()
+            onInfoClicked: shortcuts.toggle()
+        }
     }
 
     BackgroundPicker {
         id: backgroundPicker
     }
 
+    CommandCenter {
+        id: commandCenter
+
+        backgroundPicker: backgroundPicker
+    }
+
+    Shortcuts {
+        id: shortcuts
+    }
+
     // What key bindings can ask for, see hypr/bindings.lua.
+    IpcHandler {
+        target: "commandCenter"
+
+        function toggle(): void {
+            commandCenter.toggle()
+        }
+    }
+
+    IpcHandler {
+        target: "shortcuts"
+
+        function toggle(): void {
+            shortcuts.toggle()
+        }
+    }
+
     IpcHandler {
         target: "backgroundPicker"
 

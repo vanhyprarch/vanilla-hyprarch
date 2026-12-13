@@ -1,0 +1,66 @@
+#!/usr/bin/python
+"""Usage: default-apps [CATEGORY DESKTOP_ID]
+
+Prints the applications that can open web pages, text files and terminals, and
+the ones that do, after changing one if asked. Ids come without ".desktop".
+"""
+
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+from gi.repository import Gio
+
+TYPES = {
+    "browser": ["x-scheme-handler/https", "x-scheme-handler/http", "text/html"],
+    "editor": ["text/plain"],
+}
+CONFIG = pathlib.Path(os.environ.get("XDG_CONFIG_HOME") or pathlib.Path.home() / ".config")
+# Among them are entries that start a server instead of opening a window.
+UNSUITABLE_TERMINALS = [
+    line[1:] for line in
+    pathlib.Path("/usr/share/xdg-terminal-exec/xdg-terminals.list").read_text().splitlines()
+    if line.startswith("-")
+]
+
+
+def fits(app, category):
+    if category == "terminal":
+        return ("TerminalEmulator" in (app.get_string("Categories") or "").split(";")
+                and app.get_id() not in UNSUITABLE_TERMINALS)
+    return set(TYPES[category]) <= set(app.get_supported_types() or [])
+
+
+def current(category):
+    if category == "terminal":
+        return subprocess.run(["xdg-terminal-exec", "--print-id"],
+                              capture_output=True, text=True).stdout.strip()
+    app = Gio.AppInfo.get_default_for_type(TYPES[category][0], False)
+    return app.get_id() if app else ""
+
+
+def choose(category, app):
+    if category == "terminal":
+        # The first one in the list wins.
+        path = CONFIG / "xdg-terminals.list"
+        others = path.read_text().splitlines() if path.exists() else []
+        path.write_text("\n".join([app.get_id()]
+                        + [line for line in others if line != app.get_id()]) + "\n")
+    else:
+        for mime in TYPES[category]:
+            app.set_as_default_for_type(mime)
+
+
+apps = {app.get_id().removesuffix(".desktop"): app
+        for app in Gio.AppInfo.get_all() if app.should_show()}
+if len(sys.argv) == 3:
+    choose(sys.argv[1], apps[sys.argv[2]])
+print(json.dumps({
+    category: {
+        "current": current(category).removesuffix(".desktop"),
+        "choices": [id for id, app in apps.items() if fits(app, category)],
+    }
+    for category in ("browser", "terminal", "editor")
+}))

@@ -52,10 +52,11 @@ local function clipboardShortcut(key)
     end
 end
 
--- Applications
-bind(mainMod .. " + RETURN", "Apps", "Terminal", hl.dsp.exec_cmd("foot"))
-bind(mainMod .. " + SHIFT + RETURN", "Apps", "Browser", hl.dsp.exec_cmd("firefox"))
-bind(mainMod .. " + SHIFT + B", "Apps", "Browser", hl.dsp.exec_cmd("firefox"))
+-- Applications. Terminal and browser are the ones chosen in Default Apps.
+local browser = 'gtk-launch "$(xdg-mime query default x-scheme-handler/https)"'
+bind(mainMod .. " + RETURN", "Apps", "Terminal", hl.dsp.exec_cmd("xdg-terminal-exec"))
+bind(mainMod .. " + SHIFT + RETURN", "Apps", "Browser", hl.dsp.exec_cmd(browser))
+bind(mainMod .. " + SHIFT + B", "Apps", "Browser", hl.dsp.exec_cmd(browser))
 bind(mainMod .. " + SHIFT + F", "Apps", "File manager", hl.dsp.exec_cmd("thunar"))
 
 -- Clipboard
@@ -66,7 +67,7 @@ bind(mainMod .. " + X", "Clipboard", "Cut", clipboardShortcut("X"))
 
 -- Shell
 bind(mainMod .. " + K", "Shell", "Show shortcuts", shell("shortcuts toggle"))
-bind(mainMod .. " + SPACE", "Shell", "Open command center", shell("superSpace toggle"))
+bind(mainMod .. " + SPACE", "Shell", "Open command center", shell("commandCenter toggle"))
 bind(mainMod .. " + CTRL + SPACE", "Shell", "Choose background", shell("backgroundPicker toggle"))
 
 -- System

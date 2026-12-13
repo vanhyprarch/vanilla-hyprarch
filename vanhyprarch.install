@@ -8,6 +8,8 @@ post_upgrade() {
         user=$(stat -c %U "$socket")
         runuser -u "$user" -- env "XDG_RUNTIME_DIR=${socket%%/hypr/*}" \
             hyprctl --instance "$(basename "$(dirname "$socket")")" reload >/dev/null
+        # pacman's own hook for this runs later.
+        systemctl --user --machine="$user@" daemon-reload
         systemctl --user --machine="$user@" try-restart vanhyprarch-shell.service
     done
 }

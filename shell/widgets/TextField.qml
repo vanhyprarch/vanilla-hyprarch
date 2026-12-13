@@ -8,6 +8,7 @@ FocusScope {
     property alias text: input.text
     property alias echoMode: input.echoMode
     property alias placeholder: hint.text
+    property int textSize: Style.bodySize
 
     signal accepted()
     signal cancelled()
@@ -28,7 +29,7 @@ FocusScope {
         anchors.fill: input
         visible: input.text === ""
         color: Theme.muted
-        font.pixelSize: Style.bodySize
+        font.pixelSize: root.textSize
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -43,7 +44,7 @@ FocusScope {
         color: Theme.text
         selectionColor: Theme.active
         selectedTextColor: Theme.text
-        font.pixelSize: Style.bodySize
+        font.pixelSize: root.textSize
         verticalAlignment: TextInput.AlignVCenter
         onAccepted: root.accepted()
         Keys.onEscapePressed: root.cancelled()

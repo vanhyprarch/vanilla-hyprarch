@@ -29,8 +29,10 @@ they are created once, when missing, and never replaced.
 
 ## Shell
 - `common/` holds the singletons everything uses: `Settings`, `Theme`, `Style`, `Popups`, `Session`.
-- `services/` holds state and actions without a window, `widgets/` the shared building blocks, `dock/` the dock.
+- `services/` holds state and actions without a window, `widgets/` the shared building blocks, `dock/` the dock and its
+  panels, `overlays/` the centred windows, `scripts/` what is easier outside QML.
 - A component of the dock takes one property, `dock`, and sizes itself with `dock.px()`. Panels use `Style`.
+- Qt's JavaScript is not a browser's: no `??=`, no `flatMap`, and `sort()` does not keep the order of equal elements.
 - Try changes without installing: `systemctl --user stop vanhyprarch-shell; qs -p shell`.
 
 ## Rules

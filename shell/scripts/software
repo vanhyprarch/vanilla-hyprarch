@@ -1,0 +1,90 @@
+#!/bin/bash
+# Usage: software install|remove|update-system|update-flatpak|update-desktop
+# What the command center opens in a terminal. The window stays until Enter, so
+# that the result can be read.
+
+# Turns the two lines per package of pacman's searches into one, with the name
+# alone in front.
+one_line() {
+    awk '/^[^ ]/ { name = $1; sub(/.*\//, "", name); mark = /\[installed/ ? "✓" : " "; next }
+        { sub(/^ +/, ""); printf "%s\t%s %-30s %s\n", name, mark, name, $0 }'
+}
+
+# Lets the user pick packages from such lines. $1 is how pacman describes one.
+pick() {
+    fzf --multi --exact --no-hscroll --reverse --delimiter='\t' --with-nth=2 --accept-nth=1 --tiebreak=begin,length \
+        --preview="pacman $1 {1}" --preview-window=down,50%,wrap \
+        --header='Type to search · Tab marks more than one · Enter continues · Esc cancels'
+}
+
+install_packages() {
+    local packages
+    mapfile -t packages < <(pacman -Ss | one_line | pick -Si)
+    ((${#packages[@]})) || exit 0
+    sudo pacman -S -- "${packages[@]}" && return
+    echo
+    echo "If a package could not be found, update the system and try again."
+    return 1
+}
+
+# Only what was installed on purpose: the rest follows on its own.
+remove_packages() {
+    local packages
+    mapfile -t packages < <(pacman -Qs | one_line \
+        | awk -F'\t' 'NR == FNR { chosen[$1]; next } $1 in chosen' <(pacman -Qqe) - | pick -Qi)
+    ((${#packages[@]})) || exit 0
+    sudo pacman -Rns -- "${packages[@]}"
+}
+
+update_flatpak() {
+    if [[ ! -x /usr/bin/flatpak ]]; then
+        echo "Flatpak is not installed."
+        return 1
+    fi
+    flatpak update
+}
+
+# Builds the package of the latest release, as in a first installation.
+update_desktop() {
+    local repository=https://github.com/vanhyprarch/vanilla-hyprarch
+    local source=${XDG_CACHE_HOME:-$HOME/.cache}/vanhyprarch
+    local installed latest
+    installed=$(pacman -Q vanhyprarch | sed 's/.* //; s/-[^-]*$//')
+    latest=$(git ls-remote --tags --refs --sort=-v:refname "$repository" 'v*' \
+        | sed -n '1s|.*/v||p')
+    if [[ ! $latest ]]; then
+        echo "Could not look for a new version."
+        return 1
+    fi
+    if (($(vercmp "$latest" "$installed") <= 0)); then
+        echo "Vanilla HyprArch $installed is the latest version."
+        return
+    fi
+
+    echo "Downloading Vanilla HyprArch $latest…"
+    git init --quiet "$source" \
+        && git -C "$source" fetch --quiet --depth 1 "$repository" "refs/tags/v$latest:refs/tags/v$latest" \
+        && git -C "$source" checkout --quiet --force "v$latest" \
+        && git -C "$source" clean --quiet -ffdx || return
+    echo
+    git -C "$source" --no-pager tag --list --format='%(contents)' "v$latest"
+    read -rp "Update from $installed to $latest? [Y/n] "
+    [[ $REPLY == [Nn]* ]] || (cd "$source" && makepkg --syncdeps --install --clean)
+}
+
+# Ctrl+C stops the program that is running, not this script.
+trap : INT
+case $1 in
+    install) install_packages ;;
+    remove) remove_packages ;;
+    update-system) sudo pacman -Syu ;;
+    update-flatpak) update_flatpak ;;
+    update-desktop) update_desktop ;;
+esac
+status=$?
+
+# Keys pressed in the meantime would close the window at once.
+while read -rsn1 -t 0.01; do :; done
+echo
+((status == 0)) && echo "Finished." || echo "Not completed."
+read -rsp "Press Enter to close this window."

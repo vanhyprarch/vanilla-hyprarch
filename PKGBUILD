@@ -21,8 +21,10 @@ depends=(
     # Hardware
     'networkmanager' 'bluez' 'bluetui' 'upower' 'brightnessctl' 'ddcutil'
     'pipewire-audio' 'pipewire-alsa' 'pipewire-jack' 'pipewire-pulse' 'wireplumber'
-    # Screenshots and the package picker
-    'grim' 'slurp' 'wl-clipboard' 'jq' 'fzf'
+    # Screenshots
+    'grim' 'slurp' 'wl-clipboard' 'jq'
+    # Installing software and updating this package
+    'fzf' 'git' 'base-devel'
     # Look
     'noto-fonts' 'noto-fonts-emoji' 'papirus-icon-theme'
 )

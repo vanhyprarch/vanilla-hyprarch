@@ -15,6 +15,7 @@ Rectangle {
     // Chosen with the keyboard, currently in use, destructive, only informative.
     property bool current: false
     property bool selected: false
+    property color selectedColor: Theme.active
     property bool danger: false
     property bool informative: false
     readonly property bool interactive: enabled && !informative
@@ -24,8 +25,9 @@ Rectangle {
     implicitHeight: detail === "" ? Style.rowHeight : Style.detailedRowHeight
     opacity: enabled || informative ? 1 : Theme.disabledOpacity
     color: mouse.pressed ? (danger ? Theme.dangerPressed : Theme.pressed)
-        : selected || interactive && current ? Theme.active
-            : mouse.containsMouse ? Theme.hover : "transparent"
+        : interactive && current ? Theme.active
+            : selected ? selectedColor
+                : mouse.containsMouse ? Theme.hover : "transparent"
 
     // Below the rest, so that a button on the right gets its own clicks.
     MouseArea {

@@ -1,0 +1,275 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs.common
+import qs.services
+import qs.widgets
+
+// Super + Space: starts applications and leads to everything else. It is made
+// of pages; choosing an entry opens another page or does something.
+Overlay {
+    id: root
+
+    required property Overlay backgroundPicker
+
+    implicitWidth: Math.min(Style.px(720), availableWidth)
+    implicitHeight: Math.min(Style.px(620), availableHeight)
+
+    SearchWindow {
+        id: center
+
+        // An entry is an object with a label, a detail, an icon, keywords that
+        // the search also looks at, and run(), called when it is chosen. For
+        // "plainIcon" see AppIcon.action.
+        component Page: QtObject {
+            property string title
+            // Without a placeholder the page has no search field.
+            property string placeholder
+            property string empty: "No matching apps or actions"
+            property var entries: []
+            // What a search goes through, if not just the entries.
+            property var searched: entries
+        }
+
+        // From the main page to the one on screen.
+        property var trail: [main]
+        readonly property Page page: trail[trail.length - 1]
+        readonly property string words: query.toLowerCase().replace(/\s+/g, " ").trim()
+        readonly property var entries: words === "" ? page.entries
+            : page.searched.map(entry => ({ entry, rank: rank(entry) }))
+                .filter(match => match.rank < 4)
+                .sort((a, b) => a.rank - b.rank || (a.entry.group ?? 0) - (b.entry.group ?? 0)
+                    || a.entry.label.localeCompare(b.entry.label))
+                .map(match => match.entry)
+
+        function rank(entry: var): int {
+            const label = entry.label.toLowerCase()
+            return label === words ? 0 : label.startsWith(words) ? 1
+                : label.includes(words) ? 2
+                    : (entry.keywords ?? "").toLowerCase().includes(words) ? 3 : 4
+        }
+
+        function open(page: Page): void {
+            trail = [...trail, page]
+            query = ""
+            current = 0
+        }
+
+        function inTerminal(task: string): void {
+            Popups.close()
+            Session.run(["foot", "--app-id=vanhyprarch-terminal", "bash",
+                Quickshell.shellPath("scripts/software"), task], "")
+        }
+
+        title: page === confirmation ? "Confirm power action" : "Super + Space"
+        backLabel: trail.length > 1 ? "Back" : "Close"
+        searchable: page.placeholder !== ""
+        placeholder: page.placeholder
+        empty: page.empty
+        footer: entries.length === 1 ? "1 result" : entries.length + " results"
+        model: entries
+        onActivated: index => entries[index].run()
+        onBack: {
+            if (trail.length === 1) {
+                Popups.close()
+                return
+            }
+            trail = trail.slice(0, -1)
+            query = ""
+            current = 0
+        }
+
+        heading: SectionHeading {
+            height: Style.px(16)
+            text: center.page === main && center.words !== "" ? "Results" : center.page.title
+        }
+
+        delegate: ActionRow {
+            id: row
+
+            required property int index
+            required property var modelData
+
+            width: center.rowWidth
+            text: modelData.label
+            detail: modelData.detail
+            danger: modelData.danger ?? false
+            selected: modelData.selected ?? false
+            // Lighter than the row chosen with the keyboard.
+            selectedColor: Theme.hover
+            current: index === center.current
+            onActivated: center.activated(index)
+
+            leading: AppIcon {
+                icon: row.modelData.icon
+                action: row.modelData.plainIcon ?? false
+                size: Style.iconSize
+            }
+        }
+
+        Page {
+            id: main
+
+            title: "Choose a section"
+            placeholder: "Search apps and actions"
+            searched: entries.filter(entry => entry.keywords).concat(apps.entries, power.entries)
+            entries: [
+                { label: "Apps", detail: "Launch an installed application",
+                    icon: "applications-all", run: () => center.open(apps) },
+                { label: "Install", detail: "Find and install packages",
+                    icon: "system-software-install", keywords: "packages software pacman add",
+                    run: () => center.inTerminal("install") },
+                { label: "Remove", detail: "Cleanly uninstall installed packages",
+                    icon: "edit-delete", plainIcon: true,
+                    keywords: "packages software pacman uninstall delete",
+                    run: () => center.inTerminal("remove") },
+                { label: "Update", detail: "Update the system, Flatpak or Vanilla HyprArch",
+                    icon: "system-software-update", keywords: "upgrade system flatpak pacman",
+                    run: () => center.open(updates) },
+                { label: "Style", detail: "Choose desktop appearance",
+                    icon: "preferences-desktop-wallpaper", keywords: "appearance background wallpaper",
+                    run: () => center.open(style) },
+                { label: "Default Apps", detail: "Choose browser, terminal, and text editor",
+                    icon: "preferences-desktop-default-applications",
+                    keywords: "browser terminal text editor", run: () => center.open(defaults) },
+                { label: "Power", detail: "Lock, suspend, or end the session",
+                    icon: "system-shutdown", plainIcon: true, run: () => center.open(power) }
+            ]
+        }
+
+        Page {
+            id: apps
+
+            title: "Apps"
+            placeholder: "Search applications"
+            entries: DesktopEntries.applications.values.map(entry => ({
+                label: entry.name,
+                detail: entry.genericName || entry.comment || "Application",
+                icon: entry.icon,
+                keywords: [entry.genericName, entry.comment, entry.id, ...entry.keywords].join(" "),
+                group: 1,
+                run: () => {
+                    Popups.close()
+                    Apps.launch(entry)
+                }
+            })).sort((a, b) => a.label.localeCompare(b.label))
+        }
+
+        Page {
+            id: updates
+
+            title: "Update"
+            placeholder: "Search update actions"
+            entries: [
+                { label: "System", detail: "Update Arch packages with pacman",
+                    icon: "system-software-update", keywords: "arch packages pacman",
+                    run: () => center.inTerminal("update-system") },
+                { label: "Flatpak", detail: "Update installed Flatpak apps and runtimes",
+                    icon: "package-x-generic", keywords: "applications apps runtimes",
+                    run: () => center.inTerminal("update-flatpak") },
+                { label: "Vanilla HyprArch", detail: "Update to the latest published release",
+                    icon: "system-software-update", keywords: "release",
+                    run: () => center.inTerminal("update-desktop") }
+            ]
+        }
+
+        Page {
+            id: style
+
+            title: "Style"
+            placeholder: "Search style actions"
+            entries: [
+                { label: "Choose background", detail: "Browse the current mode's backgrounds",
+                    icon: "preferences-desktop-wallpaper", keywords: "wallpaper style appearance",
+                    run: () => root.backgroundPicker.toggle() }
+            ]
+        }
+
+        Page {
+            id: defaults
+
+            readonly property var categories: [
+                { id: "browser", label: "Browser", icon: "web-browser" },
+                { id: "terminal", label: "Terminal", icon: "utilities-terminal" },
+                { id: "editor", label: "Text Editor", icon: "accessories-text-editor" }
+            ]
+
+            title: "Default Apps"
+            placeholder: "Search default categories"
+            entries: categories.map(category => {
+                const known = DefaultApps.categories[category.id]
+                return {
+                    label: category.label,
+                    detail: !known ? "Checking defaults…"
+                        : DesktopEntries.byId(known.current)?.name ?? "No available default",
+                    icon: category.icon,
+                    run: () => {
+                        choices.category = category
+                        center.open(choices)
+                    }
+                }
+            })
+            Component.onCompleted: DefaultApps.refresh()
+        }
+
+        Page {
+            id: choices
+
+            property var category: defaults.categories[0]
+            readonly property var known: DefaultApps.categories[category.id]
+
+            title: category.label
+            placeholder: "Search applications"
+            empty: "No eligible installed applications"
+            entries: (known?.choices ?? []).map(id => DesktopEntries.byId(id))
+                .filter(entry => entry !== null)
+                .map(entry => ({
+                    label: entry.name,
+                    detail: entry.id === known.current ? "Current default" : "Choose as default",
+                    icon: entry.icon,
+                    selected: entry.id === known.current,
+                    run: () => DefaultApps.choose(category.id, entry.id)
+                })).sort((a, b) => a.label.localeCompare(b.label))
+        }
+
+        Page {
+            id: power
+
+            title: "Power"
+            placeholder: "Search power actions"
+            entries: Power.actions.map(action => ({
+                label: action.label,
+                detail: action.confirm ? "Confirmation required" : "Runs immediately",
+                icon: action.icon,
+                plainIcon: true,
+                keywords: action.keywords,
+                group: 2,
+                run: () => {
+                    if (!action.confirm) {
+                        Power.run(action)
+                        return
+                    }
+                    confirmation.action = action
+                    center.open(confirmation)
+                }
+            }))
+        }
+
+        Page {
+            id: confirmation
+
+            property var action: Power.actions[0]
+
+            title: "Choose an action"
+            entries: [
+                { label: "Cancel", detail: "Return without " + action.label.toLowerCase(),
+                    icon: "dialog-cancel", plainIcon: true, run: () => center.back() },
+                { label: "Confirm " + action.label.toLowerCase(),
+                    detail: "This action will run immediately", icon: action.icon,
+                    plainIcon: true, danger: true,
+                    run: () => Power.run(action) }
+            ]
+        }
+    }
+}
