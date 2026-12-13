@@ -53,6 +53,9 @@ desktop itself is one small package on top of **Hyprland** and **Quickshell**.
 
 ## Install
 
+> The image of version 2 is not published yet. Until then there is
+> [an existing Arch Linux](docs/installation.md#on-an-existing-arch-linux).
+
 You need a 64-bit computer with UEFI, an Internet connection, a USB drive, and **a disk that can be erased**. Other
 disks, and the systems on them, are not touched.
 
