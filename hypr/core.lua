@@ -150,6 +150,18 @@ hl.window_rule({
     center = true,
 })
 
+-- The windows that Thunar opens to create and extract archives, not the main one
+-- of Xarchiver, which has its name in the title. Tiled in a small space they are
+-- squeezed, and the buttons are no longer where they appear. Left alone, they can
+-- be larger than the screen of a laptop.
+hl.window_rule({
+    name = "xarchiver-dialogs",
+    match = { class = "^xarchiver$", title = "negative:.*xarchiver.*" },
+    float = true,
+    center = true,
+    max_size = "960 640",
+})
+
 -- Hyprland's own emergency launcher.
 hl.window_rule({
     name = "hyprland-run-position",
