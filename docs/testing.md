@@ -72,7 +72,8 @@ an entry in the firmware (`efibootmgr`), and its checksum written down.
    a reset the disk may miss the last half minute.
 7. Update from the previous release with the command center: the settings stay, and the session goes on. Before publishing,
    a clone with the tag can stand in for GitHub: `git config --global url.CLONE.insteadOf ADDRESS`. If the lists of packages
-   have changed, also remove one of the applications first: it must not come back.
+   have changed, also remove one of the applications first: it must not come back. Try it with an old list of packages too,
+   from the [archive](https://archive.archlinux.org/repos/): `curl -R` a `.db` of some weeks ago into `/var/lib/pacman/sync`.
 
 ## What to look at when something else is updated
 

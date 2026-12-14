@@ -87,7 +87,8 @@ Open the command center with **Super + Space** and choose **Update**:
 - **System:** everything that comes from Arch Linux, Hyprland included. When you want, but not only a part of it: Arch
   does not support that.
 - **Flatpak:** the applications from Flathub.
-- **Vanilla HyprArch:** the desktop, when there is a new release. It shows what is new and asks before doing anything.
+- **Vanilla HyprArch:** the desktop, when there is a new release. It shows what is new and asks before doing anything. The
+  system is updated first.
 
 Your settings stay as they are, and so do your applications: an update of the desktop can add one, but it does not bring
 back those that you have removed. What a new release no longer needs, it offers to remove.

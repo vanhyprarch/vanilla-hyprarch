@@ -22,9 +22,13 @@ install_packages() {
     mapfile -t packages < <(pacman -Ss | one_line | pick -Si)
     ((${#packages[@]})) || exit 0
     sudo pacman -S -- "${packages[@]}" && return
+    # Arch Linux only keeps the latest packages: with a list of some days ago
+    # pacman asks for files that are gone. A new list needs the whole update.
     echo
-    echo "If a package could not be found, update the system and try again."
-    return 1
+    echo "If a package could not be found, the system has to be updated first."
+    read -rp "Update it and try again? [Y/n] "
+    [[ $REPLY == [Nn]* ]] && return 1
+    sudo pacman -Syu -- "${packages[@]}"
 }
 
 # Only what was installed on purpose: the rest follows on its own.
@@ -90,11 +94,12 @@ update_desktop() {
     before=$(components)
     mapfile -t added < <(grep '^[^#]' "$source/applications" | grep -vxF "$before")
     ((${#added[@]})) && echo "New applications: ${added[*]}"
+    echo "Arch Linux is updated first."
     read -rp "Update from $installed to $latest? [Y/n] "
     [[ $REPLY == [Nn]* ]] && return
-    if ((${#added[@]})); then
-        sudo pacman -S --needed --noconfirm -- "${added[@]}" || return
-    fi
+    # A release is made for the packages of its day. Besides, what it needs may
+    # not be there any more in the version that an old list of packages has.
+    sudo pacman -Syu --needed -- "${added[@]}" || return
     build "$source" || return
 
     # What this release no longer includes, unless something else uses it.
