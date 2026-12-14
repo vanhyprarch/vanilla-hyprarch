@@ -71,6 +71,10 @@ bind(mainMod .. " + X", "Clipboard", "Cut", clipboardShortcut("X"))
 bind(mainMod .. " + K", "Shell", "Show shortcuts", shell("toggleShortcuts"))
 bind(mainMod .. " + SPACE", "Shell", "Open command center", shell("toggleCommandCenter"))
 bind(mainMod .. " + CTRL + SPACE", "Shell", "Choose background", shell("toggleBackgroundPicker"))
+-- Also shows the icons of applications installed since the shell started. systemd
+-- refuses a sixth start within ten seconds unless the count is reset.
+bind(mainMod .. " + CTRL + R", "Shell", "Restart shell", hl.dsp.exec_cmd(
+    "systemctl --user reset-failed vanhyprarch-shell; systemctl --user restart vanhyprarch-shell"))
 
 -- System
 bind(mainMod .. " + CTRL + L", "System", "Lock system",

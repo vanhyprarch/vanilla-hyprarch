@@ -55,7 +55,8 @@ umount $top
   journalctl --user -b -u vanhyprarch-shell    # the dock and its panels
   ```
 
-- **The dock is missing.** Restart it with `systemctl --user restart vanhyprarch-shell`.
+- **The dock is missing, or a new application has no icon in it.** Press **Super + Ctrl + R**, or run
+  `systemctl --user restart vanhyprarch-shell`. Windows stay open; Caffeine is switched off.
 
 ## Other questions
 
