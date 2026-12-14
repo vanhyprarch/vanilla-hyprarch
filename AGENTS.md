@@ -50,6 +50,8 @@ they are created once, when missing, and never replaced.
   needs them, in `/etc` or in the user's own configuration: the project runs on standard Arch and stays standard.
 - No personal names and no `/home/USER` paths in tracked files.
 - Push, tag and release only when asked, and rarely.
+- `main` is the latest release, because the guides tell people to clone it. Work goes to `dev`, with a version like
+  `2.0.1beta1`, which comes before `2.0.1`: then the release is offered to the computers that tried it.
 - No attribution in commit messages: no co-authors, no links to conversations.
 - Before a commit: `tests/check`. Before a release: everything in [docs/testing.md](docs/testing.md), which also says where
   to look when an update of another program breaks something.
