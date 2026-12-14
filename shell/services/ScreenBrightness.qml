@@ -14,6 +14,8 @@ Scope {
 
     // The last value asked for; 0 to only read the current one.
     property int wanted: 0
+    // What the script wants back to change a monitor, as of the last reading.
+    property var monitor: []
 
     function refresh(): void {
         if (script.running)
@@ -36,11 +38,18 @@ Scope {
         function run(): void {
             sent = root.wanted
             exec(["bash", Quickshell.shellPath("scripts/brightness"), root.output,
-                ...(sent > 0 ? [sent] : [])])
+                ...(sent > 0 ? [sent, ...root.monitor] : [])])
         }
 
         stdout: StdioCollector {
-            onStreamFinished: if (root.wanted === 0) root.percent = parseInt(text) || 0
+            onStreamFinished: {
+                if (script.sent > 0)
+                    return
+                const [percent, ...monitor] = text.trim().split(" ")
+                root.monitor = monitor
+                if (root.wanted === 0)
+                    root.percent = parseInt(percent) || 0
+            }
         }
         // A monitor is slower than the pointer: skip to the latest value.
         onExited: if (sent !== root.wanted) run()
