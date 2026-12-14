@@ -30,6 +30,7 @@ stay small enough to be understood in an afternoon.
 | `tests/` | Not installed. `tests/check` is the quick check |
 | `voxtype/` | `/usr/share/vanhyprarch/voxtype`, the optional package for dictation, built by `shell/scripts/software` |
 | `wallpapers/` | `/usr/share/vanhyprarch/wallpapers` |
+| `website/` | Not installed. The page of https://vanhyprarch.it, uploaded by hand as it is. No version numbers in it, so that a release does not need a new page |
 | `xdg/` | `/etc/xdg`, the entry points Hyprland's tools read when the home has none |
 
 Nothing of the project is installed in the home. `~/.config/vanhyprarch` belongs to the user, and so do the files above:
