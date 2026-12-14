@@ -20,7 +20,7 @@ depends=(
     'xdg-terminal-exec' 'xdg-user-dirs' 'xdg-utils'
     # Hardware
     'networkmanager' 'bluez' 'bluetui' 'upower' 'brightnessctl' 'ddcutil'
-    'pipewire-audio' 'pipewire-alsa' 'pipewire-jack' 'pipewire-pulse' 'wireplumber'
+    'pipewire-audio' 'pipewire-alsa' 'pipewire-jack' 'pipewire-pulse' 'wireplumber' 'playerctl'
     # Screenshots
     'grim' 'slurp' 'wl-clipboard' 'jq'
     # Installing software and updating this package

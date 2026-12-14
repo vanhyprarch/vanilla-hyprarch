@@ -154,6 +154,16 @@ bind("XF86AudioMicMute", "Audio", "Toggle microphone mute",
     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
     { locked = true })
 
+-- Whatever is playing, in the browser too. Some keyboards have a Pause of its own.
+bind("XF86AudioPlay", "Audio", "Play or pause", hl.dsp.exec_cmd("playerctl play-pause"),
+    { locked = true })
+bind("XF86AudioPause", "Audio", "Play or pause", hl.dsp.exec_cmd("playerctl play-pause"),
+    { locked = true })
+bind("XF86AudioNext", "Audio", "Next track", hl.dsp.exec_cmd("playerctl next"),
+    { locked = true })
+bind("XF86AudioPrev", "Audio", "Previous track", hl.dsp.exec_cmd("playerctl previous"),
+    { locked = true })
+
 -- Screen brightness keys of laptops. The floor keeps the panel from going dark.
 bind("XF86MonBrightnessUp", "Display", "Brightness up",
     hl.dsp.exec_cmd("brightnessctl -q -c backlight set 5%+"),

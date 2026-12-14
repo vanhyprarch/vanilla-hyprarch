@@ -32,6 +32,8 @@ Overlay {
                 "mouse_up": "Wheel Up", "mouse_down": "Wheel Down",
                 "XF86AudioRaiseVolume": "Volume Up", "XF86AudioLowerVolume": "Volume Down",
                 "XF86AudioMute": "Volume Mute", "XF86AudioMicMute": "Microphone Mute",
+                "XF86AudioPlay": "Play", "XF86AudioPause": "Pause",
+                "XF86AudioNext": "Next", "XF86AudioPrev": "Previous",
                 "XF86MonBrightnessUp": "Brightness Up", "XF86MonBrightnessDown": "Brightness Down"
             }
             const modifiers = [[64, "Super"], [4, "Ctrl"], [1, "Shift"], [8, "Alt"]]

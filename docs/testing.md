@@ -43,7 +43,7 @@ What no program can judge. Only the parts that were touched, or all of it before
 - **Screensaver:** it starts, hides the pointer and goes away; not during a video in the browser.
 - **Dock:** start, switch, pin, move and remove applications; every panel; dock size and text size at both ends.
 - **Networks:** a known Wi-Fi network, a new one, a wrong password. **Bluetooth:** switch, connect, pair.
-- **Sound:** change output and input, volume keys, a headset plugged in and out.
+- **Sound:** change output and input, volume and media keys, a headset plugged in and out.
 - **Command center:** search, install and remove a package, update, Default Apps. **Dictation:** F9, if installed.
 - **Screenshot:** a window, an area, a screen. **Clipboard:** Super+C and Super+V in a terminal and elsewhere.
 - **Light and dark:** shell, GTK applications, notifications.

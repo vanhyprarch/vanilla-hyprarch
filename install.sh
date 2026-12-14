@@ -10,8 +10,9 @@ cd "$(dirname "$(realpath "$0")")"
 # The applications that come with the desktop. Nothing depends on them, so that
 # each one can be removed or replaced later like any other package.
 applications=(
-    # Internet, text, pictures, music and videos, details of the sound
-    firefox gnome-text-editor ristretto mpv pavucontrol
+    # Internet, text, pictures, music and videos, details of the sound. mpv-mpris
+    # makes mpv follow the media keys.
+    firefox gnome-text-editor ristretto mpv mpv-mpris pavucontrol
     # The store for applications from Flathub
     bazaar flatpak
     # Files, with trash and drives, phones, network folders and thumbnails
