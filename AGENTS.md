@@ -16,7 +16,8 @@ stay small enough to be understood in an afternoon.
 ## Layout
 | Path | Installed as |
 |---|---|
-| `install.sh` | Not installed: run once on a fresh Arch Linux. What the desktop needs to work is in `PKGBUILD`; the applications that come with it are here, so that each can be removed |
+| `applications` | `/usr/share/vanhyprarch/applications`, the applications that come with the desktop, so that each can be removed. What it needs to work is in `PKGBUILD` instead. `shell/scripts/software` compares the two lists of two releases to update |
+| `install.sh` | Not installed: run once on a fresh Arch Linux |
 | `docs/` | Not installed. The guides for users, and `testing.md`: what to try, when and how. Run every command of a guide before publishing it |
 | `greeter/` | `/usr/share/vanhyprarch/greeter`, the login screen that greetd runs |
 | `hypr/` | `/usr/share/vanhyprarch/hypr`, the Hyprland configuration in Lua |

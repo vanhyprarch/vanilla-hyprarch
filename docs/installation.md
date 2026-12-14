@@ -61,7 +61,7 @@ other login screen, and a user who can use `sudo`. As that user:
 
 ```bash
 sudo pacman -S --needed git
-git clone --branch v2 https://github.com/vanhyprarch/vanilla-hyprarch
+git clone https://github.com/vanhyprarch/vanilla-hyprarch
 cd vanilla-hyprarch
 ./install.sh
 ```
@@ -88,9 +88,9 @@ Open the command center with **Super + Space** and choose **Update**:
   does not support that.
 - **Flatpak:** the applications from Flathub.
 - **Vanilla HyprArch:** the desktop, when there is a new release. It shows what is new and asks before doing anything.
-  Alpha versions are not offered.
 
-Your settings stay as they are.
+Your settings stay as they are, and so do your applications: an update of the desktop can add one, but it does not bring
+back those that you have removed. What a new release no longer needs, it offers to remove.
 
 ## Moving to a larger disk
 

@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <strong>Version 2, alpha</strong> · x86_64 · GPL-2.0-only
+  <strong>Version 2</strong> · x86_64 · GPL-2.0-only
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@ fastest way to do anything, and everything also works with the mouse. **Keyboard
 Below it there is nothing but Arch Linux: the official packages, updated whenever you want, straight from Arch. The
 desktop itself is one small package on top of **Hyprland** and **Quickshell**.
 
-> **This is an alpha.** It works every day for its author, but few computers have seen it so far. Keep a backup of
+> **Version 2 is young.** It works every day for its author, but few computers have seen it so far. Keep a backup of
 > what matters, and expect a rough edge here and there.
 
 ## In pictures
@@ -52,9 +52,6 @@ desktop itself is one small package on top of **Hyprland** and **Quickshell**.
 | **A way back** | With the installer, the system takes a snapshot before every update. If something breaks, start the previous one from the boot menu. |
 
 ## Install
-
-> The image of version 2 is not published yet. Until then there is
-> [an existing Arch Linux](docs/installation.md#on-an-existing-arch-linux).
 
 You need a 64-bit computer with UEFI, an Internet connection, a USB drive, and **a disk that can be erased**. Other
 disks, and the systems on them, are not touched.

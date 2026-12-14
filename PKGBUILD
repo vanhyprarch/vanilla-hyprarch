@@ -3,7 +3,7 @@
 # Installed by install.sh, together with the applications.
 
 pkgname=vanhyprarch
-pkgver=2.0.0alpha1
+pkgver=2.0.0
 pkgrel=1
 pkgdesc='A curated Hyprland desktop on a vanilla Arch Linux'
 arch=('x86_64')
