@@ -9,6 +9,10 @@ assets=$(dirname "$(realpath "$0")")/../assets
 # GTK 4, Firefox and whoever asks the desktop portal.
 gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode"
 
+# The same icons as the dock. GTK's own theme, Adwaita, has only a nearly black
+# version of some, which disappear in the dark sidebar of Thunar.
+gsettings set org.gnome.desktop.interface icon-theme "Papirus-${mode^}"
+
 # GTK 3 ignores that and reads a file of its own, when a program starts.
 key=gtk-application-prefer-dark-theme
 line="$key=$([[ $mode == dark ]] && echo true || echo false)"
