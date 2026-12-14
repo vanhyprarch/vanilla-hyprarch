@@ -7,27 +7,12 @@
 set -e
 cd "$(dirname "$(realpath "$0")")"
 
-# The applications that come with the desktop. Nothing depends on them, so that
-# each one can be removed or replaced later like any other package.
-applications=(
-    # Internet, text, pictures, music and videos, details of the sound. mpv-mpris
-    # makes mpv follow the media keys.
-    firefox gnome-text-editor ristretto mpv mpv-mpris pavucontrol
-    # The store for applications from Flathub
-    bazaar flatpak
-    # Files, with trash and drives, phones, network folders and thumbnails
-    thunar gvfs gvfs-mtp gvfs-smb tumbler
-    # Archives, also in the menus of the file manager
-    thunar-archive-plugin xarchiver zip unzip 7zip
-    # Fonts that documents and web pages expect, and support for older programs
-    ttf-dejavu ttf-liberation qt5-wayland
-)
-
 # The desktop, with what PKGBUILD asks for. Before the applications, which are
 # less particular: they would bring jack2, and that excludes pipewire-jack.
 sudo pacman -Syu --needed "$@" base-devel git
 makepkg --nodeps --force --clean
 sudo pacman -U "$@" -- "$(makepkg --packagelist)"
+mapfile -t applications < <(grep '^[^#]' applications)
 sudo pacman -S --needed "$@" "${applications[@]}"
 
 # The dock only notices applications in directories that exist when it starts.

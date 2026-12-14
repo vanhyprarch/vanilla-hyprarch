@@ -51,6 +51,13 @@ build() {
     (cd "$1" && makepkg --nodeps --clean && sudo pacman -U --needed -- "$(makepkg --packagelist)")
 }
 
+# The packages that make up the installed version: what the desktop needs, and
+# the applications that come with it.
+components() {
+    LC_ALL=C pacman -Qi vanhyprarch | sed -n 's/^Depends On *: //p' | tr -s ' ' '\n'
+    grep '^[^#]' /usr/share/vanhyprarch/applications
+}
+
 # The package of the latest release, as in a first installation.
 update_desktop() {
     local repository=https://github.com/vanhyprarch/vanilla-hyprarch
@@ -76,9 +83,27 @@ update_desktop() {
         && git -C "$source" clean --quiet -ffdx || return
     echo
     git -C "$source" --no-pager tag --list --format='%(contents)' "v$latest"
+
+    # Only the applications that this release adds: if one of the others is
+    # missing, the user did not want it.
+    local before added obsolete
+    before=$(components)
+    mapfile -t added < <(grep '^[^#]' "$source/applications" | grep -vxF "$before")
+    ((${#added[@]})) && echo "New applications: ${added[*]}"
     read -rp "Update from $installed to $latest? [Y/n] "
     [[ $REPLY == [Nn]* ]] && return
+    if ((${#added[@]})); then
+        sudo pacman -S --needed --noconfirm -- "${added[@]}" || return
+    fi
     build "$source" || return
+
+    # What this release no longer includes, unless something else uses it.
+    mapfile -t obsolete < <(pacman -Qqt | grep -xF "$before" | grep -vxF "$(components)")
+    if ((${#obsolete[@]})); then
+        echo
+        echo "No longer part of Vanilla HyprArch. Answer n to keep them:"
+        sudo pacman -Rns -- "${obsolete[@]}"
+    fi
 
     # The new release may come with another version of the dictation.
     local wanted

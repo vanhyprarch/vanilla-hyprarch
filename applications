@@ -1,0 +1,31 @@
+# The applications that come with the desktop, one package per line. Nothing
+# depends on them, so that each one can be removed like any other package.
+# An update installs what is new here, and leaves the rest as the user wants it.
+
+# Internet, text, pictures, music and videos, details of the sound. mpv-mpris
+# makes mpv follow the media keys.
+firefox
+gnome-text-editor
+ristretto
+mpv
+mpv-mpris
+pavucontrol
+# The store for applications from Flathub
+bazaar
+flatpak
+# Files, with trash and drives, phones, network folders and thumbnails
+thunar
+gvfs
+gvfs-mtp
+gvfs-smb
+tumbler
+# Archives, also in the menus of the file manager
+thunar-archive-plugin
+xarchiver
+zip
+unzip
+7zip
+# Fonts that documents and web pages expect, and support for older programs
+ttf-dejavu
+ttf-liberation
+qt5-wayland

@@ -42,7 +42,7 @@ package() {
 
     local share="$pkgdir/usr/share/vanhyprarch"
     install -d "$share" "$pkgdir/etc/xdg"
-    cp -R --no-preserve=mode greeter hypr shell voxtype wallpapers "$share/"
+    cp -R --no-preserve=mode applications greeter hypr shell voxtype wallpapers "$share/"
     cp -R --no-preserve=mode xdg/* "$pkgdir/etc/xdg/"
 
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user/" systemd/user/*

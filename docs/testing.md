@@ -70,7 +70,9 @@ an entry in the firmware (`efibootmgr`), and its checksum written down.
 5. Updating the `grub` package also updates the boot loader on the disk, and the machine still starts.
 6. Restore a snapshot with the commands of [Troubleshooting](troubleshooting.md), copied and pasted. Restart properly: after
    a reset the disk may miss the last half minute.
-7. Update from the previous release with the command center: the settings stay, and the session goes on.
+7. Update from the previous release with the command center: the settings stay, and the session goes on. Before publishing,
+   a clone with the tag can stand in for GitHub: `git config --global url.CLONE.insteadOf ADDRESS`. If the lists of packages
+   have changed, also remove one of the applications first: it must not come back.
 
 ## What to look at when something else is updated
 
