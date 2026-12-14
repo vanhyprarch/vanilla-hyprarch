@@ -37,6 +37,13 @@ change it. These three are up to you, in this order:
   2  Authentication  User account: your name and your password
   3  Timezone
 
+Two more are worth a look:
+
+  Mirrors            your region, which can make the download faster
+  Hostname           the name of this computer, "vanhyprarch" if you skip it
+
+Leave Profile empty: the desktop is installed at the end.
+
 Then choose Install at the bottom. Nothing is erased before one last question.
 """
 

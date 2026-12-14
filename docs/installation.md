@@ -30,7 +30,9 @@ run `sha256sum -c vanhyprarch-*.sha256`. Then copy the image to a Ventoy drive, 
    - **Authentication**, *User account*, *Add a user*. Leave *superuser* on *Yes*.
    - **Timezone**.
 
-   The rest can be changed too, like the name of the computer or the language of the system.
+   Two more are worth a look: **Mirrors**, where your region can make the download faster, and **Hostname**, the name of
+   the computer. Leave **Profile** empty: that is where archinstall offers its own desktops, and this one is installed at
+   the end. The rest can be changed too, like the language of the system.
 3. **Install**, at the bottom of the menu. One last question names the disk again: type `yes`.
 
 After about ten minutes, depending on the connection, remove the USB drive and press Enter. If the computer starts
