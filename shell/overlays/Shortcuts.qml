@@ -43,18 +43,26 @@ Overlay {
                 : "Keycode " + bind.keycode)].join(" + ")
         }
 
+        // A key can do one thing when pressed and another when released.
+        function press(bind: var, binds: var): string {
+            const both = binds.some(other => other.release && other.key === bind.key
+                && other.modmask === bind.modmask)
+            return both ? (bind.release ? "Release " : "Press ") : ""
+        }
+
         function read(binds: var): var {
             const result = []
             for (const bind of binds.filter(bind => bind.has_description)) {
                 const parts = bind.description.split("|").map(part => part.trim())
                 const action = parts.pop()
                 const category = parts[0] ?? "Other"
+                const shown = press(bind, binds) + keys(bind)
                 const known = result.find(shortcut =>
                     shortcut.category === category && shortcut.action === action)
                 if (!known)
-                    result.push({ category, action, keys: [keys(bind)] })
-                else if (!known.keys.includes(keys(bind)))
-                    known.keys.push(keys(bind))
+                    result.push({ category, action, keys: [shown] })
+                else if (!known.keys.includes(shown))
+                    known.keys.push(shown)
             }
             // By category, otherwise in the order of hypr/bindings.lua: sort() would
             // not keep it.
