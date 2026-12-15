@@ -164,6 +164,16 @@ hl.window_rule({
     max_size = "960 640",
 })
 
+-- Thunar's other windows, such as Properties, which Ristretto opens too, or
+-- Preferences. Tiled, they are squeezed like those of Xarchiver. Picked by what
+-- they are not: the title of the main one ends with "Thunar" in every language.
+hl.window_rule({
+    name = "thunar-dialogs",
+    match = { class = "^thunar$", title = "negative:(.* - )?Thunar" },
+    float = true,
+    center = true,
+})
+
 -- Hyprland's own emergency launcher.
 hl.window_rule({
     name = "hyprland-run-position",
