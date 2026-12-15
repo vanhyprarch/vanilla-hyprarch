@@ -46,6 +46,8 @@ What no program can judge. Only the parts that were touched, or all of it before
   `loginctl show-user $USER -p Display` must still be the one at the screen. Otherwise the desktop needs a password to
   suspend or to look for networks, and that window turns the display back on.
 - **Screensaver:** it starts, hides the pointer and goes away; not during a video in the browser.
+- **Caffeine:** switched on, the screensaver does not start even long after its time, and `systemd-inhibit --list` shows
+  Caffeine. Switched off, it is gone from that list.
 - **Dock:** start, switch, pin, move and remove applications; every panel; dock size and text size at both ends.
 - **Networks:** a known Wi-Fi network, a new one, a wrong password. **Bluetooth:** switch, connect, pair.
 - **Sound:** change output and input, volume and media keys, a headset plugged in and out.

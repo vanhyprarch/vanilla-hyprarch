@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.common
 
 // What happens when nobody touches the computer. hypridle does the waiting; the
@@ -10,9 +11,17 @@ import qs.common
 Singleton {
     id: root
 
-    // Keeps the computer awake until it is switched off or the session ends. It
-    // works through an idle inhibitor in Dock.qml and leaves the settings alone.
+    // Keeps the computer awake until it is switched off or the session ends,
+    // and leaves the settings alone. Through systemd, which hypridle obeys: an
+    // idle inhibitor on the dock does nothing, as Hyprland ignores those of
+    // layers.
     property bool caffeine: false
+
+    Process {
+        running: root.caffeine
+        command: ["systemd-inhibit", "--what=idle", "--who=Vanilla HyprArch", "--why=Caffeine",
+            "sleep", "infinity"]
+    }
 
     readonly property list<string> stages: ["screensaver", "display", "suspend"]
 
