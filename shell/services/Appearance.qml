@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import qs.common
 
@@ -61,12 +62,12 @@ Singleton {
         name: "hyprlock.conf"
         // hyprlock reads it each time it starts.
         reload: "true"
-        contents: "# Written by the shell.\n" + Quickshell.screens.map(screen => {
-            const unit = Math.min(screen.width, screen.height) * screen.devicePixelRatio / 1080
+        contents: "# Written by the shell.\n" + displays.list.map(monitor => {
+            const unit = Math.min(monitor.width, monitor.height) / 1080
             const px = size => Math.max(1, Math.round(size * unit))
             return `
 image {
-    monitor = ${screen.name}
+    monitor = ${monitor.name}
     path = ${Quickshell.shellPath("assets/logo.png")}
     size = ${px(108)}
     rounding = 0
@@ -77,7 +78,7 @@ image {
 }
 
 input-field {
-    monitor = ${screen.name}
+    monitor = ${monitor.name}
     size = ${px(252)}, ${px(28)}
     position = 0, -${px(44.5)}
     halign = center
@@ -100,7 +101,7 @@ input-field {
 }
 
 label {
-    monitor = ${screen.name}
+    monitor = ${monitor.name}
     text = $FAIL
     color = rgb(d46a76)
     # In points: 13 pixels, as at the login.
@@ -111,6 +112,35 @@ label {
 }
 `
         }).join("")
+    }
+
+    // Their size in pixels. Quickshell has only the size after scaling, and
+    // with it a scale rounded up: 2 for 1.25.
+    Process {
+        id: displays
+
+        property var list: []
+
+        command: ["hyprctl", "monitors", "-j"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    displays.list = JSON.parse(text)
+                } catch (error) {
+                    console.warn("Unreadable list of monitors: " + error)
+                }
+            }
+        }
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event): void {
+            if (["monitoradded", "monitorremoved", "configreloaded"].includes(event.name))
+                displays.running = true
+        }
     }
 
     Component.onCompleted: apply()
