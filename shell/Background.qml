@@ -16,7 +16,7 @@ PanelWindow {
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
-    // The first wallpaper comes in from black, like the login screen goes.
+    // Black until the first wallpaper, as at the end of the login screen.
     color: shown.status === Image.Ready ? Theme.background : "#000000"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
@@ -47,10 +47,16 @@ PanelWindow {
             ? Appearance.defaultWallpaper : Appearance.wallpaper)
         opacity: 0
         onStatusChanged: {
-            if (status === Image.Ready)
+            if (status === Image.Ready && shown.status !== Image.Ready) {
+                // The first one at once: after the login the monitor may still be
+                // dark for a moment, which would hide a fade.
+                opacity = 1
+                shown.source = source
+            } else if (status === Image.Ready) {
                 fade.restart()
-            else if (status === Image.Error)
+            } else if (status === Image.Error) {
                 broken = Appearance.wallpaper
+            }
         }
 
         NumberAnimation on opacity {

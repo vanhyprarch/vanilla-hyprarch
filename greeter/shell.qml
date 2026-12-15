@@ -60,7 +60,7 @@ ShellRoot {
             root.message = root.message || "Login is not possible"
         }
 
-        // The desktop comes in from black too, see shell/Background.qml.
+        // The desktop starts on black too, see shell/Background.qml.
         function onReadyToLaunch(): void {
             fade.start()
         }

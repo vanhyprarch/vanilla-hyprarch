@@ -36,7 +36,7 @@ What no program can judge. Only the parts that were touched, or all of it before
 
 - **Login:** a wrong password, the right one, logout, F1 and F2, and Ctrl+Alt+F2 and back: the keyboard must still work.
   The border is orange while typing, grey while checking and red after a wrong password. After the right one the screen
-  fades to black, and the desktop fades in from black.
+  fades to black, and the desktop appears without a fade.
 - **Lock screen:** Super+Ctrl+L, a wrong password, the right one. It must look like the login screen, logo and field
   of the same size on every monitor, and fade out when unlocked.
 - **Login and lock background:** choose another one in Style, lock, log out: both show it. On a fresh installation both
