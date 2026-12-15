@@ -55,6 +55,8 @@ Singleton {
 
     // The parts of the lock screen measured in pixels, see xdg/hypr/hyprlock.conf:
     // the sizes of the login screen, which follow the height of the monitor.
+    // hyprlock 0.9.8 draws no SVG as an image, hence assets/logo.png, made with
+    // rsvg-convert -w 512 -h 512 logo.svg -o logo.png.
     GeneratedFile {
         name: "hyprlock.conf"
         // hyprlock reads it each time it starts.
@@ -65,7 +67,7 @@ Singleton {
             return `
 image {
     monitor = ${screen.name}
-    path = ${Quickshell.shellPath("assets/logo.svg")}
+    path = ${Quickshell.shellPath("assets/logo.png")}
     size = ${px(108)}
     rounding = 0
     border_size = 0
@@ -101,7 +103,8 @@ label {
     monitor = ${screen.name}
     text = $FAIL
     color = rgb(d46a76)
-    font_size = ${px(13)}
+    # In points: 13 pixels, as at the login.
+    font_size = ${px(13 * 0.75)}
     position = 0, -${px(77)}
     halign = center
     valign = center
