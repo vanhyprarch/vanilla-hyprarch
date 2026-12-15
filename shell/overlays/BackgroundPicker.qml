@@ -7,10 +7,14 @@ import qs.common
 import qs.services
 import qs.widgets
 
-// The wallpapers of the current mode as a fan of cards: the arrow keys or a
-// click move through them, Enter or a second click picks one.
+// The wallpapers of the current mode, or those of the login and lock screens,
+// as a fan of cards: the arrow keys or a click move through them, Enter or a
+// second click picks one.
 Overlay {
     id: root
+
+    property bool login: false
+    readonly property string applied: login ? Appearance.loginWallpaper : Appearance.wallpaper
 
     // Size and distance from the centre of the cards next to the current one,
     // relative to its width.
@@ -35,13 +39,16 @@ Overlay {
         }
 
         function pick(): void {
-            Appearance.choose(paths[current])
+            if (root.login)
+                Appearance.chooseLogin(paths[current])
+            else
+                Appearance.choose(paths[current])
             Popups.close()
         }
 
         focus: true
         // Start from the wallpaper in use.
-        onPathsChanged: current = Math.max(0, paths.indexOf(Appearance.wallpaper))
+        onPathsChanged: current = Math.max(0, paths.indexOf(root.applied))
 
         Keys.onLeftPressed: move(-1)
         Keys.onRightPressed: move(1)
@@ -66,14 +73,14 @@ Overlay {
         Folder {
             id: bundled
 
-            folder: Appearance.url(Appearance.bundledFolder)
+            folder: Appearance.url(root.login ? Appearance.loginFolder : Appearance.bundledFolder)
         }
 
         Folder {
             id: personal
 
             folder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
-                + "/Wallpapers/" + Appearance.folder
+                + "/Wallpapers/" + (root.login ? "Login" : Appearance.folder)
         }
 
         MouseArea {
@@ -92,7 +99,7 @@ Overlay {
                 readonly property int step: index - fan.current
                 readonly property int distance: Math.abs(step)
                 readonly property bool isCurrent: step === 0
-                readonly property bool applied: modelData === Appearance.wallpaper
+                readonly property bool applied: modelData === root.applied
 
                 visible: distance <= 2
                 // Appear with the picture, not before it.

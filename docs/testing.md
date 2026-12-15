@@ -35,7 +35,12 @@ something on purpose and see whether it notices.
 What no program can judge. Only the parts that were touched, or all of it before a release.
 
 - **Login:** a wrong password, the right one, logout, F1 and F2, and Ctrl+Alt+F2 and back: the keyboard must still work.
-- **Lock screen:** Super+Ctrl+L, a wrong password, the right one. It must look like the login screen.
+  The border is orange while typing, grey while checking and red after a wrong password. After the right one the screen
+  fades to black, and the desktop fades in from black.
+- **Lock screen:** Super+Ctrl+L, a wrong password, the right one. It must look like the login screen, logo and field
+  of the same size on every monitor, and fade out when unlocked.
+- **Login and lock background:** choose another one in Style, lock, log out: both show it. On a fresh installation both
+  show the first one of `wallpapers/Login`.
 - **Suspend:** from the menu, by closing the lid, and by waiting with the display already off. On waking up the screen must
   come back without touching anything, locked if Power & Idle says so. Log in once with an SSH login already open: the main session in
   `loginctl show-user $USER -p Display` must still be the one at the screen. Otherwise the desktop needs a password to
@@ -85,7 +90,7 @@ Arch Linux moves all the time. These are the places where the desktop leans on d
 | Qt | The login screen restarts itself after a visit to another terminal, because Qt 6.12 ignores the keyboard from then on | `greeter/run` |
 | Hyprland | Names of options and dispatchers in Lua, `hyprland-session.target`, `HYPRLAND_NO_SD_VARS` | `hypr/`, `greeter/`, `PKGBUILD` |
 | hypridle | It waits for the lock screen before sleeping only if it reads "hyprlock" in the command | `xdg/hypr/hypridle.conf` |
-| hyprlock | Percentages and the formats of the background | `xdg/hypr/hyprlock.conf` |
+| hyprlock | Sizes in pixels and the formats of the background; options of widgets and animations | `xdg/hypr/hyprlock.conf`, `shell/services/Appearance.qml` |
 | archinstall | Its file of choices, that it saves the answers without installing, and that it ignores snapshots when the choices come from a file | `iso/installer`, `iso/finish` |
 | greetd | The options of its service, which ours replaces in part | `systemd/system/` |
 | Voxtype | Its version is fixed in our package: update it on purpose, and try F9 | `voxtype/PKGBUILD` |

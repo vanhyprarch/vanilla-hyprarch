@@ -26,6 +26,7 @@ stay small enough to be understood in an afternoon.
 | `shell/` | `/usr/share/vanhyprarch/shell`, the Quickshell dock and panels |
 | `systemd/system/` | `/usr/lib/systemd/system/greetd.service.d`, which points greetd to our configuration |
 | `systemd/user/` | `/usr/lib/systemd/user` |
+| `systemd/tmpfiles.conf` | `/usr/lib/tmpfiles.d/vanhyprarch.conf`, the background of the login and lock screens in `/var/lib/vanhyprarch/login` |
 | `systemd/user-tmpfiles.conf` | `/usr/share/user-tmpfiles.d/vanhyprarch.conf`, the few files other programs need in the home |
 | `tests/` | Not installed. `tests/check` is the quick check |
 | `voxtype/` | `/usr/share/vanhyprarch/voxtype`, the optional package for dictation, built by `shell/scripts/software` |

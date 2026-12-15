@@ -60,13 +60,18 @@ ShellRoot {
             root.message = root.message || "Login is not possible"
         }
 
+        // The desktop comes in from black too, see shell/Background.qml.
         function onReadyToLaunch(): void {
-            // Hyprland says it too, but too late for logind, which decides at
-            // login which session is the user's main one. An older SSH login would
-            // win, and the desktop would need a password even to suspend.
-            Greetd.launch(["systemd-cat", "--identifier=hyprland", "start-hyprland"],
-                ["XDG_SESSION_TYPE=wayland"], true)
+            fade.start()
         }
+    }
+
+    function launch(): void {
+        // Hyprland says it too, but too late for logind, which decides at login
+        // which session is the user's main one. An older SSH login would win,
+        // and the desktop would need a password even to suspend.
+        Greetd.launch(["systemd-cat", "--identifier=hyprland", "start-hyprland"],
+            ["XDG_SESSION_TYPE=wayland"], true)
     }
 
     // Hyprland makes it as large as the screen.
@@ -80,6 +85,20 @@ ShellRoot {
         }
 
         color: "#000000"
+
+        // Chosen in the dock and copied here, see systemd/tmpfiles.conf.
+        Image {
+            property bool broken: false
+
+            anchors.fill: parent
+            source: broken
+                ? "file://" + Quickshell.shellDir + "/../wallpapers/Login/Wolkenstein_1_login.png"
+                : "file:///var/lib/vanhyprarch/login/background"
+            sourceSize: Qt.size(width, height)
+            fillMode: Image.PreserveAspectCrop
+            cache: false
+            onStatusChanged: if (status === Image.Error) broken = true
+        }
 
         FocusScope {
             anchors.fill: parent
@@ -111,7 +130,8 @@ ShellRoot {
                     Quickshell.execDetached(["systemctl", command])
                 }
 
-                color: "#D8D8D8"
+                color: "#A69D94"
+                textFormat: Text.StyledText
                 font.pixelSize: window.px(14)
 
                 MouseArea {
@@ -126,8 +146,8 @@ ShellRoot {
                 y: window.px(24)
                 spacing: window.px(24)
 
-                PowerLabel { id: shutdown; text: "F1 Shutdown"; command: "poweroff" }
-                PowerLabel { id: reboot; text: "F2 Reboot"; command: "reboot" }
+                PowerLabel { id: shutdown; text: "<font color=\"#F17902\">F1</font> Shutdown"; command: "poweroff" }
+                PowerLabel { id: reboot; text: "<font color=\"#F17902\">F2</font> Reboot"; command: "reboot" }
             }
 
             VectorImage {
@@ -150,9 +170,9 @@ ShellRoot {
                 anchors.topMargin: window.px(29)
                 width: window.px(252)
                 height: window.px(28)
-                color: "#000000"
+                color: "#8C000000"
                 border.width: window.px(1)
-                border.color: root.busy ? "#595959" : root.message ? "#BE5015" : "#FCDA02"
+                border.color: root.busy ? "#A69D94" : root.message ? "#B3263E" : "#F17902"
 
                 TextInput {
                     id: input
@@ -163,8 +183,13 @@ ShellRoot {
                     focus: true
                     readOnly: root.busy
                     clip: true
-                    color: "#F2F2F2"
+                    color: "#EDE6DE"
                     selectionColor: "#6D3523"
+                    cursorDelegate: Rectangle {
+                        width: window.px(1)
+                        color: "#F17902"
+                        visible: input.cursorVisible && !root.busy
+                    }
                     font.pixelSize: window.px(10)
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: TextInput.Password
@@ -183,9 +208,28 @@ ShellRoot {
                 text: root.message
                 textFormat: Text.PlainText
                 horizontalAlignment: Text.AlignHCenter
-                color: "#BE5015"
+                color: "#D46A76"
                 font.pixelSize: window.px(13)
             }
+        }
+
+        Rectangle {
+            id: curtain
+
+            anchors.fill: parent
+            color: "#000000"
+            opacity: 0
+        }
+
+        // Not a Behavior: those never say when they are done.
+        NumberAnimation {
+            id: fade
+
+            target: curtain
+            property: "opacity"
+            to: 1
+            duration: 250
+            onFinished: root.launch()
         }
     }
 }

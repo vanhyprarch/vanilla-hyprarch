@@ -16,7 +16,8 @@ PanelWindow {
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
-    color: Theme.background
+    // The first wallpaper comes in from black, like the login screen goes.
+    color: shown.status === Image.Ready ? Theme.background : "#000000"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "vanhyprarch-background"

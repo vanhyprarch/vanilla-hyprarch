@@ -25,7 +25,7 @@ ln -s "$session/pipewire-0" "$home/run/"
 cp -R "$shell" "$home/shell"
 ln -s "$shell/../wallpapers" "$home/"
 cp "$(dirname "$0")/Visit.qml" "$home/shell/"
-sed -i '$ s/}$/    Visit { overlays: [commandCenter, shortcuts, backgroundPicker] }\n}/' "$home/shell/shell.qml"
+sed -i '$ s/}$/    Visit { overlays: [commandCenter, shortcuts, backgroundPicker, loginPicker] }\n}/' "$home/shell/shell.qml"
 
 cat >"$home/hyprland.lua" <<LUA
 hl.config({ ecosystem = { no_update_news = true, no_donation_nag = true } })

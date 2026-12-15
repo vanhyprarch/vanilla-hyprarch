@@ -16,6 +16,10 @@ no update touches them:
 Put your pictures in `Pictures/Wallpapers/Dark` and `Pictures/Wallpapers/Light`: each mode has its own. They show up
 with the others, under **Super + Ctrl + Space**.
 
+The login and lock screens share one background, chosen in **Super + Space > Style > Login and lock screen**. Your own
+pictures for it go in `Pictures/Wallpapers/Login`; create the folder if it is not there. The background is the same for
+every account of the computer, so only administrators can change it.
+
 ## Keyboard
 
 The layout is the one of the whole system, login screen included. To change it, at once and for good:

@@ -43,6 +43,8 @@ hl.config({
         force_zero_scaling = true,
     },
     misc = {
+        -- Black until the shell draws the wallpaper, as at the end of the login.
+        background_color = "rgb(000000)",
         -- Both are needed: either one is visible for a moment at login, before
         -- the shell draws the wallpaper.
         disable_hyprland_logo = true,

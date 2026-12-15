@@ -39,10 +39,17 @@ ShellRoot {
         id: backgroundPicker
     }
 
+    BackgroundPicker {
+        id: loginPicker
+
+        login: true
+    }
+
     CommandCenter {
         id: commandCenter
 
         backgroundPicker: backgroundPicker
+        loginPicker: loginPicker
     }
 
     Shortcuts {

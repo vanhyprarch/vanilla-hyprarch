@@ -50,6 +50,7 @@ package() {
         "$pkgdir/usr/lib/systemd/system/greetd.service.d/vanhyprarch.conf"
     install -Dm644 -t "$pkgdir/usr/lib/pam.d/" pam/*
     install -Dm644 systemd/user-tmpfiles.conf "$pkgdir/usr/share/user-tmpfiles.d/vanhyprarch.conf"
+    install -Dm644 systemd/tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/vanhyprarch.conf"
 
     # Hyprland starts and stops hyprland-session.target by itself. These links
     # add our services to it, without enabling them under other desktops. The one

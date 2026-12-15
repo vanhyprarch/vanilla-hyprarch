@@ -15,6 +15,7 @@ Singleton {
     property alias darkMode: values.darkMode
     property alias lightWallpaper: values.lightWallpaper
     property alias darkWallpaper: values.darkWallpaper
+    property alias loginWallpaper: values.loginWallpaper
     property alias textSize: values.textSize
     property alias dockScale: values.dockScale
     property alias launchers: values.launchers
@@ -63,6 +64,9 @@ Singleton {
             // Full paths; empty means the first one of the project.
             property string lightWallpaper: ""
             property string darkWallpaper: ""
+            // The picture last copied for the login and lock screens, see
+            // services/Appearance.qml.
+            property string loginWallpaper: ""
             property int textSize: 12
             // Relative to the size that suits the screen, see dock/Dock.qml.
             property real dockScale: 1

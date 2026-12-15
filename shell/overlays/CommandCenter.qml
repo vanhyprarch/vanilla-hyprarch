@@ -12,6 +12,7 @@ Overlay {
     id: root
 
     required property Overlay backgroundPicker
+    required property Overlay loginPicker
 
     implicitWidth: Math.min(Style.px(720), availableWidth)
     implicitHeight: Math.min(Style.px(620), availableHeight)
@@ -189,7 +190,10 @@ Overlay {
             entries: [
                 { label: "Choose background", detail: "Browse the current mode's backgrounds",
                     icon: "preferences-desktop-wallpaper", keywords: "wallpaper style appearance",
-                    run: () => root.backgroundPicker.toggle() }
+                    run: () => root.backgroundPicker.toggle() },
+                { label: "Login and lock screen", detail: "Background of the login and lock screens",
+                    icon: "system-lock-screen", keywords: "wallpaper style appearance greeter",
+                    run: () => root.loginPicker.toggle() }
             ]
         }
 

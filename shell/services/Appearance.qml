@@ -7,19 +7,23 @@ import qs.common
 
 // The wallpaper in use, and the programs outside the shell that follow its
 // light or dark mode and its text size. Wallpapers come in two sets, one per
-// mode.
+// mode. A third one is for the login and lock screens.
 Singleton {
     id: root
 
     readonly property string mode: Settings.darkMode ? "dark" : "light"
     readonly property string folder: Settings.darkMode ? "Dark" : "Light"
     // Next to the shell's own directory.
-    readonly property string bundledFolder:
-        Quickshell.shellDir.replace(/[^/]+$/, "wallpapers/") + folder
+    readonly property string bundledRoot: Quickshell.shellDir.replace(/[^/]+$/, "wallpapers/")
+    readonly property string bundledFolder: bundledRoot + folder
     readonly property string defaultWallpaper:
         bundledFolder + "/Wolkenstein_1_" + mode + ".png"
     readonly property string wallpaper: (Settings.darkMode
         ? Settings.darkWallpaper : Settings.lightWallpaper) || defaultWallpaper
+
+    readonly property string loginFolder: bundledRoot + "Login"
+    readonly property string loginWallpaper:
+        Settings.loginWallpaper || loginFolder + "/Wolkenstein_1_login.png"
 
     // "#" and "?" are valid in a file name but mean something else in a URL.
     function url(path: string): string {
@@ -29,7 +33,7 @@ Singleton {
     // What to show in the picker: the images of the project are large and come
     // with a small copy.
     function previewUrl(path: string): string {
-        return url(path.startsWith(bundledFolder)
+        return url(path.startsWith(bundledRoot)
             ? path.replace(/([^/]+)\.png$/, "previews/$1.jpg") : path)
     }
 
@@ -38,6 +42,72 @@ Singleton {
             Settings.darkWallpaper = path
         else
             Settings.lightWallpaper = path
+    }
+
+    // The login screen runs as another user, who cannot read the home: it and
+    // the lock screen take a copy, see systemd/tmpfiles.conf. Replaced in one
+    // step, so that neither finds half a picture.
+    function chooseLogin(path: string): void {
+        copy.path = path
+        copy.exec(["sh", "-c", 'cp -- "$1" "$2/.background.new" && mv -f -- "$2/.background.new" "$2/background"',
+            "sh", path, "/var/lib/vanhyprarch/login"])
+    }
+
+    // The parts of the lock screen measured in pixels, see xdg/hypr/hyprlock.conf:
+    // the sizes of the login screen, which follow the height of the monitor.
+    GeneratedFile {
+        name: "hyprlock.conf"
+        // hyprlock reads it each time it starts.
+        reload: "true"
+        contents: "# Written by the shell.\n" + Quickshell.screens.map(screen => {
+            const unit = Math.min(screen.width, screen.height) * screen.devicePixelRatio / 1080
+            const px = size => Math.max(1, Math.round(size * unit))
+            return `
+image {
+    monitor = ${screen.name}
+    path = ${Quickshell.shellPath("assets/logo.svg")}
+    size = ${px(108)}
+    rounding = 0
+    border_size = 0
+    position = 0, ${px(52.5)}
+    halign = center
+    valign = center
+}
+
+input-field {
+    monitor = ${screen.name}
+    size = ${px(252)}, ${px(28)}
+    position = 0, -${px(44.5)}
+    halign = center
+    valign = center
+    rounding = 0
+    outline_thickness = ${px(1)}
+    inner_color = rgba(0000008c)
+    outer_color = rgb(f17902)
+    # While the password is being checked, and when it is wrong.
+    check_color = rgb(a69d94)
+    fail_color = rgb(b3263e)
+    font_color = rgb(ede6de)
+    dots_center = false
+    dots_size = 0.25
+    dots_spacing = 0.3
+    fade_on_empty = false
+    placeholder_text =
+    # The message goes below, where there is room for it.
+    fail_text =
+}
+
+label {
+    monitor = ${screen.name}
+    text = $FAIL
+    color = rgb(d46a76)
+    font_size = ${px(13)}
+    position = 0, -${px(77)}
+    halign = center
+    valign = center
+}
+`
+        }).join("")
     }
 
     Component.onCompleted: apply()
@@ -60,6 +130,21 @@ Singleton {
         function onTextSizeChanged(): void {
             Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/apply-text-size"),
                 Settings.textSize])
+        }
+    }
+
+    Process {
+        id: copy
+
+        property string path
+
+        onExited: exitCode => {
+            if (exitCode === 0)
+                Settings.loginWallpaper = path
+            else
+                Quickshell.execDetached(["notify-send", "--app-name=Vanilla HyprArch",
+                    "--icon=dialog-error", "Login and lock screen",
+                    "The picture could not be copied. Only administrators can change it."])
         }
     }
 
