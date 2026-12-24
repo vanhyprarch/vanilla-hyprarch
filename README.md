@@ -76,7 +76,7 @@ larger disk.
 | **Super + Shift + Enter** | Browser |
 | **Super + Arrows** | Go to another window; with **Shift**, swap them |
 | **Super + 1 … 5** | Go to another workspace; with **Shift**, take the window along |
-| **Super + W** | Close the window |
+| **Super + Q** | Close the window |
 | **Print Screen** | Picture of a window, an area or a screen |
 
 *Super* is the key with the Windows logo. With the mouse: the logo at the top of the dock opens the command center, a

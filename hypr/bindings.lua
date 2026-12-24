@@ -92,7 +92,6 @@ if installed("voxtype") then
 end
 
 -- Window state
-bind(mainMod .. " + W", "Window", "Close window", hl.dsp.window.close())
 bind(mainMod .. " + Q", "Window", "Close window", hl.dsp.window.close())
 bind(mainMod .. " + SHIFT + Q", "Window", "Force close", hl.dsp.window.kill())
 bind(mainMod .. " + D", "Window", "Toggle floating", hl.dsp.window.float({ action = "toggle" }))
