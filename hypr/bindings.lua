@@ -95,7 +95,7 @@ end
 bind(mainMod .. " + W", "Window", "Close window", hl.dsp.window.close())
 bind(mainMod .. " + Q", "Window", "Close window", hl.dsp.window.close())
 bind(mainMod .. " + SHIFT + Q", "Window", "Force close", hl.dsp.window.kill())
-bind(mainMod .. " + T", "Window", "Toggle floating", hl.dsp.window.float({ action = "toggle" }))
+bind(mainMod .. " + D", "Window", "Toggle floating", hl.dsp.window.float({ action = "toggle" }))
 bind(mainMod .. " + F", "Window", "Fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 bind(mainMod .. " + ALT + F", "Window", "Maximize window", hl.dsp.window.fullscreen({ mode = "maximized" }))
 bind(mainMod .. " + P", "Window", "Toggle pseudo", hl.dsp.window.pseudo())
