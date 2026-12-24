@@ -41,10 +41,10 @@ What no program can judge. Only the parts that were touched, or all of it before
   of the same size on every monitor, and fade out when unlocked.
 - **Login and lock background:** choose another one in Style, lock, log out: both show it. On a fresh installation both
   show the first one of `wallpapers/Login`.
-- **Suspend:** from the menu, by closing the lid, and by waiting with the display already off. On waking up the screen must
-  come back without touching anything, locked if Power & Idle says so. Log in once with an SSH login already open: the main session in
-  `loginctl show-user $USER -p Display` must still be the one at the screen. Otherwise the desktop needs a password to
-  suspend or to look for networks, and that window turns the display back on.
+- **Suspend:** from the menu, by closing the lid, and by waiting with the display already off, with two monitors too. On
+  waking up the screen must come back without touching anything, locked if Power & Idle says so. Log in once with an SSH
+  login already open: the main session in `loginctl show-user $USER -p Display` must still be the one at the screen.
+  Otherwise the desktop needs a password to suspend or to look for networks, and that window turns the display back on.
 - **Screensaver:** it starts, hides the pointer and goes away; not during a video in the browser.
 - **Caffeine:** switched on, the screensaver does not start even long after its time, and `systemd-inhibit --list` shows
   Caffeine. Switched off, it is gone from that list.
@@ -93,6 +93,7 @@ Arch Linux moves all the time. These are the places where the desktop leans on d
 | Hyprland | Names of options and dispatchers in Lua, `hyprland-session.target`, `HYPRLAND_NO_SD_VARS` | `hypr/`, `greeter/`, `PKGBUILD` |
 | hypridle | It waits for the lock screen before sleeping only if it reads "hyprlock" in the command | `xdg/hypr/hypridle.conf` |
 | hyprlock | Sizes in pixels and the formats of the background; options of widgets and animations | `xdg/hypr/hyprlock.conf`, `shell/services/Appearance.qml` |
+| hyprlock | Nothing: once it leaves by itself when Hyprland closes the connection, `LimitCPU` can go | `systemd/user/vanhyprarch-hyprlock.service` |
 | archinstall | Its file of choices, that it saves the answers without installing, and that it ignores snapshots when the choices come from a file | `iso/installer`, `iso/finish` |
 | greetd | The options of its service, which ours replaces in part | `systemd/system/` |
 | Voxtype | Its version is fixed in our package: update it on purpose, and try F9 | `voxtype/PKGBUILD` |

@@ -10,3 +10,6 @@ After=graphical-session.target
 [Service]
 ExecStart=/usr/bin/hyprlock
 Restart=on-failure
+# When it loses Hyprland, hyprlock 0.9.8 may go round in circles instead of
+# leaving. Hours of locked screen take it less than a second of processor time.
+LimitCPU=10
