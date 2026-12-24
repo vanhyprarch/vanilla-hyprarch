@@ -54,8 +54,8 @@ Singleton {
             "sh", path, "/var/lib/vanhyprarch/login"])
     }
 
-    // The name of the monitor for the login screen and the pointer, empty until it
-    // is chosen. For the whole computer, so it is kept there only, see
+    // The name of the monitor for the login and lock screens and for the pointer,
+    // empty until it is chosen. For the whole computer, so it is kept there only, see
     // hypr/primary.lua.
     readonly property string primaryMonitor: primary.text().trim()
 
@@ -81,12 +81,13 @@ Singleton {
     // The parts of the lock screen measured in pixels, see xdg/hypr/hyprlock.conf:
     // the sizes of the login screen, which follow the height of the monitor.
     // hyprlock 0.9.8 draws no SVG as an image, hence assets/logo.png, made with
-    // rsvg-convert -w 512 -h 512 logo.svg -o logo.png.
+    // rsvg-convert -w 512 -h 512 logo.svg -o logo.png. Only on the primary monitor,
+    // and the background alone on the others; everywhere when it is missing.
     GeneratedFile {
         name: "hyprlock.conf"
         // hyprlock reads it each time it starts.
         reload: "true"
-        contents: "# Written by the shell.\n" + displays.list.map(monitor => {
+        contents: "# Written by the shell.\n" + displays.withField.map(monitor => {
             const unit = Math.min(monitor.width, monitor.height) / 1080
             const px = size => Math.max(1, Math.round(size * unit))
             return `
@@ -144,6 +145,10 @@ label {
         id: displays
 
         property var list: []
+        readonly property var withField: {
+            const primary = list.filter(monitor => monitor.name === root.primaryMonitor)
+            return primary.length > 0 ? primary : list
+        }
 
         command: ["hyprctl", "monitors", "-j"]
         running: true

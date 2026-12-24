@@ -38,7 +38,8 @@ What no program can judge. Only the parts that were touched, or all of it before
   The border is orange while typing, grey while checking and red after a wrong password. After the right one the screen
   fades to black, and the desktop appears without a fade.
 - **Lock screen:** Super+Ctrl+L, a wrong password, the right one. It must look like the login screen, logo and field
-  of the same size on every monitor, and fade out when unlocked.
+  of the same size on every monitor, and fade out when unlocked. With a *Primary monitor* they are only there, and the
+  others show the background.
 - **Login and lock background:** choose another one in Style, lock, log out: both show it. On a fresh installation both
   show the first one of `wallpapers/Login`.
 - **Suspend:** from the menu, by closing the lid, and by waiting with the display already off, with two monitors too. On
