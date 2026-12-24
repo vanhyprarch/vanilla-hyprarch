@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 import qs.common
 import qs.services
@@ -81,6 +82,32 @@ DockPopup {
         }
 
         Separator {}
+
+        // Where the login screen appears.
+        Column {
+            width: parent.width
+            spacing: Style.contentGap
+            visible: Quickshell.screens.length > 1
+
+            Label { text: "Primary monitor" }
+
+            Flow {
+                width: parent.width
+                spacing: Style.rowGap
+
+                Repeater {
+                    model: Quickshell.screens
+
+                    ChoiceButton {
+                        required property var modelData
+
+                        text: modelData.name
+                        selected: Appearance.primaryMonitor === modelData.name
+                        onChosen: Appearance.choosePrimary(modelData.name)
+                    }
+                }
+            }
+        }
 
         TextButton {
             width: parent.width

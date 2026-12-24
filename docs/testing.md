@@ -54,7 +54,8 @@ What no program can judge. Only the parts that were touched, or all of it before
 - **Command center:** search, install and remove a package, update, Default Apps. **Dictation:** F9, if installed.
 - **Screenshot:** a window, an area, a screen. **Clipboard:** Super+C and Super+V in a terminal and elsewhere.
 - **Light and dark:** shell, GTK applications, notifications.
-- **More than one monitor,** if there is one: a dock on each, the right workspace number, brightness, unplugging.
+- **More than one monitor,** if there is one: a dock on each, the right workspace number, brightness, unplugging. After a
+  restart the login screen is on the *Primary monitor* of the Display panel, and with that one unplugged on another.
 
 ## Clean installation
 

@@ -54,6 +54,29 @@ Singleton {
             "sh", path, "/var/lib/vanhyprarch/login"])
     }
 
+    // The name of the monitor for the login screen, empty until it is chosen. For
+    // the whole computer, so it is kept there only, see greeter/hyprland.lua.
+    readonly property string primaryMonitor: primary.text().trim()
+
+    function choosePrimary(name: string): void {
+        primary.setText(name + "\n")
+    }
+
+    FileView {
+        id: primary
+
+        path: "/var/lib/vanhyprarch/login/monitor"
+        blockLoading: true
+        // Missing until the first choice.
+        printErrors: false
+        onSaveFailed: {
+            reload()
+            Quickshell.execDetached(["notify-send", "--app-name=Vanilla HyprArch",
+                "--icon=dialog-error", "Primary monitor",
+                "The choice could not be saved. Only administrators can change it."])
+        }
+    }
+
     // The parts of the lock screen measured in pixels, see xdg/hypr/hyprlock.conf:
     // the sizes of the login screen, which follow the height of the monitor.
     // hyprlock 0.9.8 draws no SVG as an image, hence assets/logo.png, made with
