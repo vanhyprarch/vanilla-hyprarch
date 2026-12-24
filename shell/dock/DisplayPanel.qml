@@ -83,7 +83,7 @@ DockPopup {
 
         Separator {}
 
-        // Where the login screen appears.
+        // Where the login screen and the pointer appear.
         Column {
             width: parent.width
             spacing: Style.contentGap

@@ -59,8 +59,9 @@ the top of the screen and goes on with the rest.
 **Display > Resolution and scale** in the dock: drag the monitors to where they are on your desk, and choose resolution,
 scale, 10-bit colour and HDR. If you do not confirm, everything goes back to how it was.
 
-With more than one monitor, **Primary monitor** in the same panel is the one where the login screen appears. If it is not
-connected, the login screen appears on another one.
+With more than one monitor, **Primary monitor** in the same panel is the one where the login screen appears and the
+pointer starts. The pointer also returns there whenever that monitor comes back, for example after a suspend. If it is not
+connected, both use another one.
 
 The size of the text and of the dock are in the same panel, and do not depend on the scale.
 

@@ -2,19 +2,10 @@
 -- greetd as the "greeter" user.
 
 require("/usr/share/vanhyprarch/hypr/keyboard.lua")
-
--- The primary monitor, chosen in the dock, see shell/services/Appearance.qml. The
--- login opens where the pointer is. When the monitor is missing, or was never
--- chosen, that is the first one Hyprland finds.
-local file = io.open("/var/lib/vanhyprarch/login/monitor")
-local primary = file and file:read("l") or ""
-if file then
-    file:close()
-end
+require("/usr/share/vanhyprarch/hypr/primary.lua")
 
 hl.config({
     animations = { enabled = false },
-    cursor = { default_monitor = primary },
     ecosystem = { no_update_news = true, no_donation_nag = true },
     misc = {
         background_color = "rgb(000000)",

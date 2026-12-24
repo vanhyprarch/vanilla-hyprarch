@@ -54,8 +54,9 @@ Singleton {
             "sh", path, "/var/lib/vanhyprarch/login"])
     }
 
-    // The name of the monitor for the login screen, empty until it is chosen. For
-    // the whole computer, so it is kept there only, see greeter/hyprland.lua.
+    // The name of the monitor for the login screen and the pointer, empty until it
+    // is chosen. For the whole computer, so it is kept there only, see
+    // hypr/primary.lua.
     readonly property string primaryMonitor: primary.text().trim()
 
     function choosePrimary(name: string): void {

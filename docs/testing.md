@@ -55,7 +55,8 @@ What no program can judge. Only the parts that were touched, or all of it before
 - **Screenshot:** a window, an area, a screen. **Clipboard:** Super+C and Super+V in a terminal and elsewhere.
 - **Light and dark:** shell, GTK applications, notifications.
 - **More than one monitor,** if there is one: a dock on each, the right workspace number, brightness, unplugging. After a
-  restart the login screen is on the *Primary monitor* of the Display panel, and with that one unplugged on another.
+  restart the login screen and the pointer are on the *Primary monitor* of the Display panel, and with that one unplugged
+  on another. After a suspend the pointer is there again.
 
 ## Clean installation
 
