@@ -7,14 +7,15 @@ import qs.common
 import qs.services
 import qs.widgets
 
-// The wallpapers of the current mode, or those of the login and lock screens,
-// as a fan of cards: the arrow keys or a click move through them, Enter or a
-// second click picks one.
+// The wallpapers of the current mode, for the monitor in use, or those of the
+// login and lock screens, as a fan of cards: the arrow keys or a click move
+// through them, Enter or a second click picks one.
 Overlay {
     id: root
 
     property bool login: false
-    readonly property string applied: login ? Appearance.loginWallpaper : Appearance.wallpaper
+    readonly property string applied: login ? Appearance.loginWallpaper
+        : Appearance.wallpaperOf(screen?.name ?? "")
 
     // Size and distance from the centre of the cards next to the current one,
     // relative to its width.
@@ -42,7 +43,7 @@ Overlay {
             if (root.login)
                 Appearance.chooseLogin(paths[current])
             else
-                Appearance.choose(paths[current])
+                Appearance.choose(paths[current], root.screen.name)
             Popups.close()
         }
 

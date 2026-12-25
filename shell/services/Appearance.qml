@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs.common
 
-// The wallpaper in use, and the programs outside the shell that follow its
+// The wallpapers in use, and the programs outside the shell that follow its
 // light or dark mode and its text size. Wallpapers come in two sets, one per
 // mode. A third one is for the login and lock screens.
 Singleton {
@@ -19,6 +19,7 @@ Singleton {
     readonly property string bundledFolder: bundledRoot + folder
     readonly property string defaultWallpaper:
         bundledFolder + "/Wolkenstein_1_" + mode + ".png"
+    // Of the monitors without one of their own.
     readonly property string wallpaper: (Settings.darkMode
         ? Settings.darkWallpaper : Settings.lightWallpaper) || defaultWallpaper
 
@@ -38,8 +39,17 @@ Singleton {
             ? path.replace(/([^/]+)\.png$/, "previews/$1.jpg") : path)
     }
 
-    function choose(path: string): void {
-        if (Settings.darkMode)
+    function wallpaperOf(monitor: string): string {
+        return Settings.monitorWallpapers[monitor + " " + mode] || wallpaper
+    }
+
+    // For that monitor only, once there has been more than one.
+    function choose(path: string, monitor: string): void {
+        const key = monitor + " " + mode
+        if (Quickshell.screens.length > 1 || Settings.monitorWallpapers[key])
+            Settings.monitorWallpapers =
+                Object.assign({}, Settings.monitorWallpapers, { [key]: path })
+        else if (Settings.darkMode)
             Settings.darkWallpaper = path
         else
             Settings.lightWallpaper = path

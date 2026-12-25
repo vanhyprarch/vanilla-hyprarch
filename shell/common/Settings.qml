@@ -15,6 +15,7 @@ Singleton {
     property alias darkMode: values.darkMode
     property alias lightWallpaper: values.lightWallpaper
     property alias darkWallpaper: values.darkWallpaper
+    property alias monitorWallpapers: values.monitorWallpapers
     property alias loginWallpaper: values.loginWallpaper
     property alias textSize: values.textSize
     property alias dockScale: values.dockScale
@@ -64,6 +65,8 @@ Singleton {
             // Full paths; empty means the first one of the project.
             property string lightWallpaper: ""
             property string darkWallpaper: ""
+            // Those chosen for one monitor: { "DP-1 dark": path }.
+            property var monitorWallpapers: ({})
             // The picture last copied for the login and lock screens, see
             // services/Appearance.qml.
             property string loginWallpaper: ""

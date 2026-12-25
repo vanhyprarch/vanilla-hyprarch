@@ -10,6 +10,7 @@ PanelWindow {
     id: root
 
     required property var modelData
+    readonly property string wallpaper: Appearance.wallpaperOf(modelData.name)
 
     screen: modelData
     anchors.top: true
@@ -43,8 +44,8 @@ PanelWindow {
         // A wallpaper that was deleted or cannot be read.
         property string broken: ""
 
-        source: Appearance.url(Appearance.wallpaper === broken
-            ? Appearance.defaultWallpaper : Appearance.wallpaper)
+        source: Appearance.url(root.wallpaper === broken
+            ? Appearance.defaultWallpaper : root.wallpaper)
         opacity: 0
         onStatusChanged: {
             if (status === Image.Ready && shown.status !== Image.Ready) {
@@ -55,7 +56,7 @@ PanelWindow {
             } else if (status === Image.Ready) {
                 fade.restart()
             } else if (status === Image.Error) {
-                broken = Appearance.wallpaper
+                broken = root.wallpaper
             }
         }
 
