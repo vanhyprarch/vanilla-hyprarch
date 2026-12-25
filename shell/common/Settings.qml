@@ -17,6 +17,7 @@ Singleton {
     property alias darkWallpaper: values.darkWallpaper
     property alias monitorWallpapers: values.monitorWallpapers
     property alias loginWallpaper: values.loginWallpaper
+    property alias lockWallpapers: values.lockWallpapers
     property alias textSize: values.textSize
     property alias dockScale: values.dockScale
     property alias launchers: values.launchers
@@ -70,6 +71,8 @@ Singleton {
             // The picture last copied for the login and lock screens, see
             // services/Appearance.qml.
             property string loginWallpaper: ""
+            // Those of the lock screen beside the primary monitor: { "DP-2": path }.
+            property var lockWallpapers: ({})
             property int textSize: 12
             // Relative to the size that suits the screen, see dock/Dock.qml.
             property real dockScale: 1

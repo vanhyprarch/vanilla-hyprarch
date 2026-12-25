@@ -41,7 +41,7 @@ What no program can judge. Only the parts that were touched, or all of it before
   of the same size on every monitor, and fade out when unlocked. With a *Primary monitor* they are only there, and the
   others show the background.
 - **Login and lock background:** choose another one in Style, lock, log out: both show it. On a fresh installation both
-  show the first one of `wallpapers/Login`.
+  show the first one of `wallpapers/Login`. Chosen beside the *Primary monitor*, it changes the lock screen there only.
 - **Suspend:** from the menu, by closing the lid, and by waiting with the display already off, with two monitors too. On
   waking up the screen must come back without touching anything, locked if Power & Idle says so. Log in once with an SSH
   login already open: the main session in `loginctl show-user $USER -p Display` must still be the one at the screen.

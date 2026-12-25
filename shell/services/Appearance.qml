@@ -55,13 +55,26 @@ Singleton {
             Settings.lightWallpaper = path
     }
 
+    // Beside the primary one: no login there, and only a picture when locked.
+    function secondary(monitor: string): bool {
+        return monitor !== primaryMonitor
+            && Quickshell.screens.some(screen => screen.name === primaryMonitor)
+    }
+
+    function loginWallpaperOf(monitor: string): string {
+        return secondary(monitor) && Settings.lockWallpapers[monitor] || loginWallpaper
+    }
+
     // The login screen runs as another user, who cannot read the home: it and
     // the lock screen take a copy, see systemd/tmpfiles.conf. Replaced in one
-    // step, so that neither finds half a picture.
-    function chooseLogin(path: string): void {
+    // step, so that neither finds half a picture. A secondary monitor has its
+    // own, for the lock screen only.
+    function chooseLogin(path: string, monitor: string): void {
         copy.path = path
-        copy.exec(["sh", "-c", 'cp -- "$1" "$2/.background.new" && mv -f -- "$2/.background.new" "$2/background"',
-            "sh", path, "/var/lib/vanhyprarch/login"])
+        copy.monitor = secondary(monitor) ? monitor : ""
+        copy.exec(["sh", "-c", 'cp -- "$1" "$2/.$3.new" && mv -f -- "$2/.$3.new" "$2/$3"', "sh", path,
+            ...(copy.monitor ? [lockScreen.directory, "lock-" + monitor]
+                : ["/var/lib/vanhyprarch/login", "background"])])
     }
 
     // The name of the monitor for the login and lock screens and for the pointer,
@@ -94,10 +107,20 @@ Singleton {
     // rsvg-convert -w 512 -h 512 logo.svg -o logo.png. Only on the primary monitor,
     // and the background alone on the others; everywhere when it is missing.
     GeneratedFile {
+        id: lockScreen
+
         name: "hyprlock.conf"
         // hyprlock reads it each time it starts.
         reload: "true"
-        contents: "# Written by the shell.\n" + displays.withField.map(monitor => {
+        contents: "# Written by the shell.\n" + displays.list.filter(monitor =>
+            root.secondary(monitor.name) && Settings.lockWallpapers[monitor.name]).map(monitor => `
+background {
+    monitor = ${monitor.name}
+    path = ${directory}/lock-${monitor.name}
+    # Without the picture, the one below shows.
+    color = rgba(00000000)
+}
+`).join("") + displays.withField.map(monitor => {
             const unit = Math.min(monitor.width, monitor.height) / 1080
             const px = size => Math.max(1, Math.round(size * unit))
             return `
@@ -209,14 +232,19 @@ label {
         id: copy
 
         property string path
+        property string monitor
 
         onExited: exitCode => {
-            if (exitCode === 0)
+            if (exitCode === 0 && monitor)
+                Settings.lockWallpapers =
+                    Object.assign({}, Settings.lockWallpapers, { [monitor]: path })
+            else if (exitCode === 0)
                 Settings.loginWallpaper = path
             else
                 Quickshell.execDetached(["notify-send", "--app-name=Vanilla HyprArch",
                     "--icon=dialog-error", "Login and lock screen",
-                    "The picture could not be copied. Only administrators can change it."])
+                    "The picture could not be copied."
+                        + (monitor ? "" : " Only administrators can change it.")])
         }
     }
 

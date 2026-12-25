@@ -23,6 +23,9 @@ The login and lock screens share one background, chosen in **Super + Space > Sty
 pictures for it go in `Pictures/Wallpapers/Login`; create the folder if it is not there. The background is the same for
 every account of the computer, so only administrators can change it.
 
+With a **Primary monitor**, see [Monitors](#monitors), the choice is made there. On another monitor it is for the lock
+screen of that monitor alone.
+
 ## Keyboard
 
 The layout is the one of the whole system, login screen included. To change it, at once and for good:

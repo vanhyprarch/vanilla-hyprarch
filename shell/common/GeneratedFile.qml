@@ -11,6 +11,8 @@ Scope {
     required property string contents
     // Shell command that makes the program notice.
     required property string reload
+    readonly property string directory: (Quickshell.env("XDG_STATE_HOME")
+        || Quickshell.env("HOME") + "/.local/state") + "/vanhyprarch"
 
     Component.onCompleted: write.restart()
     onContentsChanged: write.restart()
@@ -31,8 +33,7 @@ Scope {
     FileView {
         id: file
 
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
-            + "/vanhyprarch/" + root.name
+        path: root.directory + "/" + root.name
         blockLoading: true
         blockWrites: true
         printErrors: false

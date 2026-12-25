@@ -14,8 +14,9 @@ Overlay {
     id: root
 
     property bool login: false
-    readonly property string applied: login ? Appearance.loginWallpaper
-        : Appearance.wallpaperOf(screen?.name ?? "")
+    readonly property string monitor: screen?.name ?? ""
+    readonly property string applied: login ? Appearance.loginWallpaperOf(monitor)
+        : Appearance.wallpaperOf(monitor)
 
     // Size and distance from the centre of the cards next to the current one,
     // relative to its width.
@@ -41,9 +42,9 @@ Overlay {
 
         function pick(): void {
             if (root.login)
-                Appearance.chooseLogin(paths[current])
+                Appearance.chooseLogin(paths[current], root.monitor)
             else
-                Appearance.choose(paths[current], root.screen.name)
+                Appearance.choose(paths[current], root.monitor)
             Popups.close()
         }
 
